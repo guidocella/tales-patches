@@ -44,8 +44,6 @@ In the HD textures, the default buttons and menu portraits are made narrower to 
 
 In Hidden Fortress and Fire Monument, there is a black rectangle at the top left corner in widescreen because of a bug in PCSX2's hardware renderer. You can mitigate it with Game Properties → Graphics → Hardware Fixes → GPU Target CLUT.
 
-All cheats and patches are compatible with the multiplayer patch.
-
 ## Destiny: Director's Cut
 
 `SLPS-25842_8409FD51.pnach` is a cheat for 32 arte slots. It substitutes 4 shortcuts on the right stick for L2/R2, and adds 3 more pages of slots used while holding L2, R2 or both. A direction alone, e.g. L2 + Up, uses its arte. If you rebind L2 and R2 in the settings, those buttons will be used instead. Left/right in the arte menu change the page. The widescreen patch below is required to display the menu correctly.
@@ -64,7 +62,7 @@ See https://github.com/lifebottle/Tales-of-Phantasia-Full-Voice-Edition/releases
 
 `ULJS00293-TOPX.ini` includes cheats for 32 arte slots, uncropping the world map restoring the PS1 zoom level, and cheats with the encounter group and stage of every boss. Slots on L2/R2/L2+R2 + direction don't require pressing ⨯.
 
-The arte slots cheat uses PPSSPP's extended controls. You navigate the menu pages with left and right, and use the new slots with right stick, L2, R2, or L2+R2. This is compatible with the multiplayer patch.
+The arte slots cheat uses PPSSPP's extended controls. You navigate the menu pages with left and right, and use the new slots with right stick, L2, R2, or L2+R2.
 
 For playing in Japanese, there is Life Bottle's 60 FPS battles cheat modified to no longer crash in the NDX start menu, and a cheat to fix Suzu's normal attacks that can be used without the translation patch.
 
@@ -92,8 +90,6 @@ See https://ritzcode.web.fc2.com/cwcpsp/topndx.txt for more cheats.
 
 `PCSG00009_artes.txt` implements 32 arte slots on L2, R2 and L2+R2. Slots on L2/R2/L2+R2 + direction don't require pressing ⨯. Navigate the arte menu with left and right to access the new pages.
 
-Both are compatible with the co-op patch.
-
 Put them in `%AppData%\Vita3K\patch` (Windows) or `~/.local/share/Vita3K/patch` (Linux).
 
 ## Hearts R
@@ -103,8 +99,6 @@ In `Hearts R/`:
 `PCSE00429_60fps.txt` (US) / `PCSB00550_60fps.txt` (EU) / `PCSG00125_60fps.txt` (Japan) is a 60 FPS patch.
 
 `PCSE00429_artes.txt` (US) / `PCSB00550_artes.txt` (EU) / `PCSG00125_artes.txt` (Japan) implements 36 arte slots on L2 and R2. Navigate the arte menu with left and right to access the new pages. This also unlocks the page with slots for the normal attack button since the start of the game.
-
-Both are compatible with the co-op patch.
 
 Put them in `%AppData%\Vita3K\patch` (Windows) or `~/.local/share/Vita3K/patch` (Linux).
 
@@ -123,7 +117,7 @@ Patches for Tales of Xillia remastered:
 
 ## See also:
 
-https://github.com/Sora3100/Tales_of_Cheat_Tables
+https://github.com/Sora3100/Tales_of_Cheat_Tables - all cheats are compatible with the multiplayer patches here
 
 https://github.com/ucuckic/tales_patches
 

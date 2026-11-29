@@ -1326,24 +1326,25 @@ patch=1,EE,00081160,word,8F39002C   // lw t9,0x2c(t9)
 
 // Likewise in battles: the battle's loop (FUN_00336080) draws the battle under the menu's submenus (artes, items...), whose
 // background is opaque once the battle menu (+0x54 of the battle's main state, whose vtable is 0x3da0e0) has opened one (+0x74),
-// while the command menu shows the battle. Skip the draw then.
+// while the command menu shows the battle. Skip the draw then, except under the target selection of an arte or item
+// (vtable 0x3d7900 = 0x3da0e0 ^ 0xd9e0), which only draws a cursor and a name over the battle.
 patch=1,EE,00336234,word,0C02045C   // jal 0x81170 (was jalr t9)
 patch=1,EE,00081170,word,8E080014   // lw t0,0x14(s0)
 patch=1,EE,00081174,word,3C09003D   // lui t1,0x3d
 patch=1,EE,00081178,word,3529A0E0   // ori t1,t1,0xa0e0
-patch=1,EE,0008117C,word,8D0A0000   // lw t2,0(t0)
-patch=1,EE,00081180,word,15490007   // bne t2,t1,0x811a0
-patch=1,EE,00081184,word,00000000
-patch=1,EE,00081188,word,8D080054   // lw t0,0x54(t0)
-patch=1,EE,0008118C,word,11000004   // beqz t0,0x811a0
-patch=1,EE,00081190,word,00000000
-patch=1,EE,00081194,word,8D080074   // lw t0,0x74(t0)
-patch=1,EE,00081198,word,15000003   // bnez t0,0x811a8
-patch=1,EE,0008119C,word,00000000
-patch=1,EE,000811A0,word,03200008   // jr t9 (draw)
-patch=1,EE,000811A4,word,00000000
-patch=1,EE,000811A8,word,03E00008   // jr ra (skip)
-patch=1,EE,000811AC,word,00000000
+patch=1,EE,0008117C,word,8D0A0000   // lw t2,0x0(t0)
+patch=1,EE,00081180,word,15490009   // bne t2,t1,0x811a8
+patch=1,EE,00081184,word,8D080054   // lw t0,0x54(t0)
+patch=1,EE,00081188,word,11000007   // beqz t0,0x811a8
+patch=1,EE,0008118C,word,3929D9E0   // xori t1,t1,0xd9e0
+patch=1,EE,00081190,word,8D080074   // lw t0,0x74(t0)
+patch=1,EE,00081194,word,11000004   // beqz t0,0x811a8
+patch=1,EE,00081198,word,00000000   // nop
+patch=1,EE,0008119C,word,8D0A0000   // lw t2,0x0(t0)
+patch=1,EE,000811A0,word,01495026   // xor t2,t2,t1
+patch=1,EE,000811A4,word,03EAC80B   // movn t9,ra,t2
+patch=1,EE,000811A8,word,03200008   // jr t9
+patch=1,EE,000811AC,word,00000000   // nop
 
 // The play time and the time since boot (0x4a7e04, 0x4a7e08; FUN_001f96c0) tick a second every 30 updates (the update counter at gp-0x7a6c), which at 60 FPS is half a
 // second. Count vsyncs instead in 0x813C0, which FUN_001392d0 (sceGsSyncV, which the frame waits on) increments, and tick
@@ -1389,6 +1390,13 @@ description=Arte menu: left/right for pages 2-4 (L2, R2, L2+R2). Shortcuts are o
 //
 // Battle: L2/R2 held select the page; on pages 2-4 a held direction counts as X. The shortcuts are triggered by the right
 // stick (up = the old L2 slot, down = the old R2 slot) instead of L2/R2.
+//
+// 4 players (co-op)
+// -----------------
+// Every battle actor reads its own pad (controller +0x14 = pad index 0-3): the page through held(pad) FUN_00152ff0, the
+// right stick through RSH4/RSP4[pad] (0x80694 / 0x8069C, one byte per pad), which the pad update hook PAD fills for each
+// pad it processes (loop index s1: the game's pads 0/1, the co-op cheat's extra passes 2/3). The arte menu is shared:
+// whoever drives it edits the selected character's pages.
 
 patch=1,EE,0028E6A0,word,080201A8   // j 0x806a0
 patch=1,EE,0028E6A4,word,00000000   // nop
@@ -1760,18 +1768,18 @@ patch=1,EE,0008089C,word,46001034   // c.lt.s f2,f0
 patch=1,EE,000808A0,word,45000002   // bc1f 0x808ac
 patch=1,EE,000808A4,word,00000000   // nop
 patch=1,EE,000808A8,word,354A0002   // ori t2,t2,0x2
-patch=1,EE,000808AC,word,3C0B0049   // lui t3,0x49
-patch=1,EE,000808B0,word,256B69C0   // addiu t3,t3,0x69c0
-patch=1,EE,000808B4,word,3C080008   // lui t0,0x8
-patch=1,EE,000808B8,word,108B0002   // beq a0,t3,0x808c4
-patch=1,EE,000808BC,word,25080692   // addiu t0,t0,0x692
-patch=1,EE,000808C0,word,25080001   // addiu t0,t0,0x1
-patch=1,EE,000808C4,word,91090000   // lbu t1,0(t0)
-patch=1,EE,000808C8,word,A10A0000   // sb t2,0(t0)
-patch=1,EE,000808CC,word,01204827   // nor t1,t1,zero
-patch=1,EE,000808D0,word,012A4824   // and t1,t1,t2
-patch=1,EE,000808D4,word,A1090002   // sb t1,0x2(t0)
-patch=1,EE,000808D8,word,08054AA8   // j 0x152aa0
+patch=1,EE,000808AC,word,322B0003   // andi t3,s1,0x3
+patch=1,EE,000808B0,word,3C080008   // lui t0,0x8
+patch=1,EE,000808B4,word,010B4021   // addu t0,t0,t3
+patch=1,EE,000808B8,word,91090694   // lbu t1,0x694(t0)
+patch=1,EE,000808BC,word,A10A0694   // sb t2,0x694(t0)
+patch=1,EE,000808C0,word,01204827   // nor t1,t1,zero
+patch=1,EE,000808C4,word,012A4824   // and t1,t1,t2
+patch=1,EE,000808C8,word,08054AA8   // j 0x152aa0
+patch=1,EE,000808CC,word,A109069C   // sb t1,0x69c(t0)
+patch=1,EE,000808D0,word,00000000   // nop
+patch=1,EE,000808D4,word,00000000   // nop
+patch=1,EE,000808D8,word,00000000   // nop
 patch=1,EE,000808DC,word,00000000   // nop
 // B_HELD
 patch=1,EE,000808E0,word,00621824   // and v1,v1,v0
@@ -1785,15 +1793,15 @@ patch=1,EE,000808FC,word,34634000   // ori v1,v1,0x4000
 patch=1,EE,00080900,word,03E00008   // jr ra
 patch=1,EE,00080904,word,30624000   // andi v0,v1,0x4000
 // B_OWN
-patch=1,EE,00080908,word,92480014   // lbu t0,0x14(s2)
-patch=1,EE,0008090C,word,000848C0   // sll t1,t0,3
-patch=1,EE,00080910,word,01284823   // subu t1,t1,t0
-patch=1,EE,00080914,word,00094980   // sll t1,t1,6
-patch=1,EE,00080918,word,3C0A0049   // lui t2,0x49
-patch=1,EE,0008091C,word,01495021   // addu t2,t2,t1
-patch=1,EE,00080920,word,8D4A6AC8   // lw t2,0x6ac8(t2)
-patch=1,EE,00080924,word,000A5202   // srl t2,t2,8
-patch=1,EE,00080928,word,314A0003   // andi t2,t2,0x3
+patch=1,EE,00080908,word,27BDFFF0   // addiu sp,sp,-0x10
+patch=1,EE,0008090C,word,7FBF0000   // sq ra,0(sp)
+patch=1,EE,00080910,word,0C0203D8   // jal 0x80f60
+patch=1,EE,00080914,word,92480014   // lbu t0,0x14(s2)
+patch=1,EE,00080918,word,7BBF0000   // lq ra,0(sp)
+patch=1,EE,0008091C,word,27BD0010   // addiu sp,sp,0x10
+patch=1,EE,00080920,word,00000000   // nop
+patch=1,EE,00080924,word,00000000   // nop
+patch=1,EE,00080928,word,00000000   // nop
 patch=1,EE,0008092C,word,15400003   // bnez t2,0x8093c
 patch=1,EE,00080930,word,00861821   // addu v1,a0,a2
 patch=1,EE,00080934,word,03E00008   // jr ra
@@ -1817,15 +1825,15 @@ patch=1,EE,00080978,word,03E00008   // jr ra
 patch=1,EE,0008097C,word,32B500FF   // andi s5,s5,0xFF
 // B_OWN2
 patch=1,EE,00080980,word,01003021   // addu a2,t0,zero
-patch=1,EE,00080984,word,92680014   // lbu t0,0x14(s3)
-patch=1,EE,00080988,word,000848C0   // sll t1,t0,3
-patch=1,EE,0008098C,word,01284823   // subu t1,t1,t0
-patch=1,EE,00080990,word,00094980   // sll t1,t1,6
-patch=1,EE,00080994,word,3C0A0049   // lui t2,0x49
-patch=1,EE,00080998,word,01495021   // addu t2,t2,t1
-patch=1,EE,0008099C,word,8D4A6AC8   // lw t2,0x6ac8(t2)
-patch=1,EE,000809A0,word,000A5202   // srl t2,t2,8
-patch=1,EE,000809A4,word,314A0003   // andi t2,t2,0x3
+patch=1,EE,00080984,word,27BDFFF0   // addiu sp,sp,-0x10
+patch=1,EE,00080988,word,7FBF0000   // sq ra,0(sp)
+patch=1,EE,0008098C,word,0C0203D8   // jal 0x80f60
+patch=1,EE,00080990,word,92680014   // lbu t0,0x14(s3)
+patch=1,EE,00080994,word,7BBF0000   // lq ra,0(sp)
+patch=1,EE,00080998,word,27BD0010   // addiu sp,sp,0x10
+patch=1,EE,0008099C,word,00000000   // nop
+patch=1,EE,000809A0,word,00000000   // nop
+patch=1,EE,000809A4,word,00000000   // nop
 patch=1,EE,000809A8,word,15400004   // bnez t2,0x809bc
 patch=1,EE,000809AC,word,00861821   // addu v1,a0,a2
 patch=1,EE,000809B0,word,00C04021   // addu t0,a2,zero
@@ -1853,7 +1861,7 @@ patch=1,EE,00080A00,word,00C04021   // addu t0,a2,zero
 patch=1,EE,00080A04,word,92680014   // lbu t0,0x14(s3)
 patch=1,EE,00080A08,word,3C090008   // lui t1,0x8
 patch=1,EE,00080A0C,word,01284821   // addu t1,t1,t0
-patch=1,EE,00080A10,word,91290694   // lbu t1,0x694(t1)
+patch=1,EE,00080A10,word,9129069C   // lbu t1,0x69c(t1)
 patch=1,EE,00080A14,word,00094A00   // sll t1,t1,8
 patch=1,EE,00080A18,word,240AFCFF   // addiu t2,zero,-0x301
 patch=1,EE,00080A1C,word,004A1024   // and v0,v0,t2
@@ -1863,15 +1871,15 @@ patch=1,EE,00080A28,word,03E00008   // jr ra
 patch=1,EE,00080A2C,word,30830300   // andi v1,a0,0x300
 // B_SCENTRY
 patch=1,EE,00080A30,word,00058080   // sll s0,a1,2
-patch=1,EE,00080A34,word,92680014   // lbu t0,0x14(s3)
-patch=1,EE,00080A38,word,000848C0   // sll t1,t0,3
-patch=1,EE,00080A3C,word,01284823   // subu t1,t1,t0
-patch=1,EE,00080A40,word,00094980   // sll t1,t1,6
-patch=1,EE,00080A44,word,3C0A0049   // lui t2,0x49
-patch=1,EE,00080A48,word,01495021   // addu t2,t2,t1
-patch=1,EE,00080A4C,word,8D4A6AC8   // lw t2,0x6ac8(t2)
-patch=1,EE,00080A50,word,000A5202   // srl t2,t2,8
-patch=1,EE,00080A54,word,314A0003   // andi t2,t2,0x3
+patch=1,EE,00080A34,word,27BDFFF0   // addiu sp,sp,-0x10
+patch=1,EE,00080A38,word,7FBF0000   // sq ra,0(sp)
+patch=1,EE,00080A3C,word,0C0203D8   // jal 0x80f60
+patch=1,EE,00080A40,word,92680014   // lbu t0,0x14(s3)
+patch=1,EE,00080A44,word,7BBF0000   // lq ra,0(sp)
+patch=1,EE,00080A48,word,27BD0010   // addiu sp,sp,0x10
+patch=1,EE,00080A4C,word,00000000   // nop
+patch=1,EE,00080A50,word,00000000   // nop
+patch=1,EE,00080A54,word,00000000   // nop
 patch=1,EE,00080A58,word,11400019   // beqz t2,0x80ac0
 patch=1,EE,00080A5C,word,00000000   // nop
 patch=1,EE,00080A60,word,8C8DFA6C   // lw t5,-0x594(a0)
@@ -2109,6 +2117,22 @@ patch=1,EE,00080DD4,word,7BB30030   // lq s3,0x30(sp)
 patch=1,EE,00080DD8,word,DFBF0070   // ld ra,0x70(sp)
 patch=1,EE,00080DDC,word,03E00008   // jr ra
 patch=1,EE,00080DE0,word,27BD0080   // addiu sp,sp,0x80
+// PAGEOF
+patch=1,EE,00080F60,word,27BDFFC0   // addiu sp,sp,-0x40
+patch=1,EE,00080F64,word,7FBF0000   // sq ra,0(sp)
+patch=1,EE,00080F68,word,7FA20010   // sq v0,0x10(sp)
+patch=1,EE,00080F6C,word,7FA30020   // sq v1,0x20(sp)
+patch=1,EE,00080F70,word,7FA40030   // sq a0,0x30(sp)
+patch=1,EE,00080F74,word,0C054BFC   // jal 0x152ff0
+patch=1,EE,00080F78,word,01002021   // addu a0,t0,zero
+patch=1,EE,00080F7C,word,00025202   // srl t2,v0,8
+patch=1,EE,00080F80,word,314A0003   // andi t2,t2,0x3
+patch=1,EE,00080F84,word,7BBF0000   // lq ra,0(sp)
+patch=1,EE,00080F88,word,7BA20010   // lq v0,0x10(sp)
+patch=1,EE,00080F8C,word,7BA30020   // lq v1,0x20(sp)
+patch=1,EE,00080F90,word,7BA40030   // lq a0,0x30(sp)
+patch=1,EE,00080F94,word,03E00008   // jr ra
+patch=1,EE,00080F98,word,27BD0040   // addiu sp,sp,0x40
 
 // Re-fight bosses. Each cheat sets the encounter group, the stage, the BGM and
 flags. A flag value of 00000006 prevents escaping, and 00000004 also makes the

@@ -44,6 +44,8 @@ In the HD textures, the default buttons and menu portraits are made narrower to 
 
 In Hidden Fortress and Fire Monument, there is a black rectangle at the top left corner in widescreen because of a bug in PCSX2's hardware renderer. You can mitigate it with Game Properties → Graphics → Hardware Fixes → GPU Target CLUT.
 
+All cheats and patches are compatible with the multiplayer patch.
+
 ## Destiny: Director's Cut
 
 `SLPS-25842_8409FD51.pnach` is a cheat for 32 arte slots. It substitutes 4 shortcuts on the right stick for L2/R2, and adds 3 more pages of slots used while holding L2, R2 or both. A direction alone, e.g. L2 + Up, uses its arte. If you rebind L2 and R2 in the settings, those buttons will be used instead. Left/right in the arte menu change the page. The widescreen patch below is required to display the menu correctly.

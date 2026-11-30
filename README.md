@@ -2,7 +2,7 @@
 
 ## spell pause.txt
 
-Disable the spell pause in Phantasia PS1, GBA and FVE and all of versions of Destiny PS1.
+Disable the spell pause in Phantasia PS1, GBA and FVE, Destiny PS1 and Narikiri Dungeon 3.
 
 ## Destiny bosses.txt
 

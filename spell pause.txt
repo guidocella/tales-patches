@@ -41,6 +41,12 @@ D00E7CC6 A062
 800E7CC6 0000
 
 
+Narikiri Dungeon 3
+60005F7C 0000E016
+60005FB6 0000E016
+60005F4E 0000E014
+60005F22 0000E014
+
 
 These were originally based on
 https://mikosans.web.fc2.com/code/tales-of-phantasia.html and

@@ -41,7 +41,6 @@ D00E7CC6 A062
 800E7CC6 0000
 
 
-Source: https://discord.com/channels/818214215365427320/830549426518622208/1396730299785936987
 
 These were originally based on
 https://mikosans.web.fc2.com/code/tales-of-phantasia.html and

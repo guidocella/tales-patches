@@ -52,19 +52,23 @@ In Hidden Fortress and Fire Monument, there is a black rectangle at the top left
 
 ## Phantasia Full Voice Edition
 
-`ULJS00079.ini` includes cheats for 32 arte slots, uncropping the world map restoring the PS1 zoom level, and manually starting random encounters.
+`ULJS00079.ini` includes cheats for
 
-The arte slots cheat uses PPSSPP's extended controls. You navigate the menu pages with left and right, and use the new slots with right stick, L2, R2, or L2+R2. Slots on L2/R2/L2+R2 + direction don't require pressing ⨯.
+- 32 arte slots using PPSSPP's extended controls. Navigate the menu pages with left and right, and use the new slots with right stick, L2, R2, or L2+R2. Slots on L2/R2/L2+R2 + direction don't require pressing ⨯.
+- Uncrop the world map restoring the PS1 zoom level
+- Manually start encounters
 
 See https://github.com/lifebottle/Tales-of-Phantasia-Full-Voice-Edition/releases for more cheats.
 
 ## Phantasia Cross Edition
 
-`ULJS00293-TOPX.ini` includes cheats for 32 arte slots, uncropping the world map restoring the PS1 zoom level, and cheats with the encounter group and stage of every boss. Slots on L2/R2/L2+R2 + direction don't require pressing ⨯.
+`ULJS00293-TOPX.ini` includes cheats for
 
-The arte slots cheat uses PPSSPP's extended controls. You navigate the menu pages with left and right, and use the new slots with right stick, L2, R2, or L2+R2.
-
-For playing in Japanese, there is Life Bottle's 60 FPS battles cheat modified to no longer crash in the NDX start menu, and a cheat to fix Suzu's normal attacks that can be used without the translation patch.
+- 32 arte slots using PPSSPP's extended controls. Navigate the menu pages with left and right, and use the new slots with right stick, L2, R2, or L2+R2. Slots on L2/R2/L2+R2 + direction don't require pressing ⨯.
+- Uncrop the world map restoring the PS1 zoom level
+- Re-fight every boss
+- The 60 FPS battles cheat modified to not crash in the NDX start menu, for playing in Japanese
+- Fix Suzu's normal attacks without the translation patch
 
 See https://github.com/lifebottle/Tales-of-Phantasia-X/releases for more cheats.
 

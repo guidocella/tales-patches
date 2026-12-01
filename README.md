@@ -60,6 +60,14 @@ In Hidden Fortress and Fire Monument, there is a black rectangle at the top left
 
 See https://github.com/lifebottle/Tales-of-Phantasia-Full-Voice-Edition/releases for more cheats.
 
+## Tales of VS.
+
+`ULJS00209.ini` includes cheats for
+
+- 60 FPS
+- 24 arte slots using PPSSPP's extended controls. Navigate the menu pages with left and right, and use the new slots with right stick, L2, and R2. Slots on L2/R2 + direction don't require pressing ⨯.
+- Chain artes in any order
+
 ## Phantasia Cross Edition
 
 `ULJS00293-TOPX.ini` includes cheats for

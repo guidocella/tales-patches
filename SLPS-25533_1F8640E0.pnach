@@ -79,6 +79,132 @@ patch=1,EE,0037D518,word,00000000   // was blezl v0 (HP <= 0: KO'd)
 patch=1,EE,0037D538,word,24057FFF   // li a1,0x7fff (was lh a1,2(s1))
 patch=1,EE,0037D560,word,00000000   // was bnezl v0 (KO flag)
 
+[Arte canceller]
+description=Chain artes in any order
+// A battle actor's state machine (FUN_0036b840) evaluates the decision trees its current animation lists (+0x10b8) in the
+// character's tree table ([+0x10a0]: u16 count, u16, then pointers). The player's arte requests (bit 12 + arte type: 特技
+// 0x1000, 奥義 0x2000; FUN_002a0a80) are tested by tree nodes (op 7 tests the buffered requests +0xf4c), and an op 8 node
+// maps the requested arte of its type (+0xf7c + type * 4) to the action to start. Idle lists trees for both types, but a
+// 特技's cancel window (from the keyframe that also sets bit 11 of the cancel flags +0x574) only lists the one for 奥義,
+// and a 奥義 has no window, so artes only chain 特技 -> 奥義. FUN_0032fe90 also drops a request of the type that is
+// running (+0xf78), since +0xf7c[type] holds the running arte.
+//
+// Keep same-type requests of party members (character ID at +4 is 1-9) in a table at 0x80FB0 + ID * 4. After the trees,
+// if none started an action (+0x10b6 < 0), a party member in a 特技's cancel window (state +0x570 = 0x11 and +0x574 bit
+// 11), or in a 奥義 (state 0x12) whose animation time (+0x10ac, in 30 FPS frames) reached 10, with a 特技 or 奥義 newly
+// requested (+0xf40) or buffered (+0xf4c): find the character's op 8 node of that type, look the arte up, and start it
+// like op 8 does (end the running arte with FUN_0029f310, record the new type and arte, and set +0x10b6).
+
+// FUN_0032fe90: record same-type requests in the table.
+patch=1,EE,0032FF10,word,0802059C   // j 0x81670 // was beq a1,v1,0x32ff24
+patch=1,EE,00081670,word,10A30004   // beq a1,v1,0x81684 // a1 = requested type, v1 = running type
+patch=1,EE,00081674,word,00051880   // sll v1,a1,2
+patch=1,EE,00081678,word,00641821   // addu v1,v1,a0 // a0 = actor + 0xf30
+patch=1,EE,0008167C,word,080CBFC9   // j 0x32ff24
+patch=1,EE,00081680,word,AC67004C   // sw a3,0x4c(v1) // a3 = arte
+patch=1,EE,00081684,word,8C88F0D4   // lw t0,-0xf2c(a0)
+patch=1,EE,00081688,word,2503FFFF   // addiu v1,t0,-1
+patch=1,EE,0008168C,word,2C630009   // sltiu v1,v1,9
+patch=1,EE,00081690,word,10600004   // beq v1,zero,0x816a4
+patch=1,EE,00081694,word,00084080   // sll t0,t0,2
+patch=1,EE,00081698,word,3C030008   // lui v1,8
+patch=1,EE,0008169C,word,00681821   // addu v1,v1,t0
+patch=1,EE,000816A0,word,AC670FB0   // sw a3,0xfb0(v1)
+patch=1,EE,000816A4,word,080CBFC9   // j 0x32ff24
+patch=1,EE,000816A8,word,00000000   // nop
+
+// FUN_00366330: after FUN_0036b840.
+patch=1,EE,003663BC,word,0C0204AC   // jal 0x812b0 // was jal 0x36b840
+patch=1,EE,000812B0,word,27BDFFE0   // addiu sp,sp,-0x20
+patch=1,EE,000812B4,word,FFBF0010   // sd ra,0x10(sp)
+patch=1,EE,000812B8,word,7FB00000   // sq s0,0(sp)
+patch=1,EE,000812BC,word,0C0DAE10   // jal 0x36b840
+patch=1,EE,000812C0,word,0080802D   // daddu s0,a0,zero
+patch=1,EE,000812C4,word,860210B6   // lh v0,0x10b6(s0)
+patch=1,EE,000812C8,word,0441011C   // bgez v0,0x8173c
+patch=1,EE,000812CC,word,8E080004   // lw t0,4(s0)
+patch=1,EE,000812D0,word,2508FFFF   // addiu t0,t0,-1
+patch=1,EE,000812D4,word,2D080009   // sltiu t0,t0,9
+patch=1,EE,000812D8,word,11000118   // beq t0,zero,0x8173c
+patch=1,EE,000812DC,word,8E080570   // lw t0,0x570(s0)
+patch=1,EE,000812E0,word,2509FFEF   // addiu t1,t0,-0x11
+patch=1,EE,000812E4,word,15200004   // bne t1,zero,0x812f8
+patch=1,EE,000812E8,word,8E0A0574   // lw t2,0x574(s0)
+patch=1,EE,000812EC,word,314A0800   // andi t2,t2,0x800
+patch=1,EE,000812F0,word,15400007   // bne t2,zero,0x81310
+patch=1,EE,000812F4,word,00000000   // nop
+patch=1,EE,000812F8,word,2509FFEE   // addiu t1,t0,-0x12
+patch=1,EE,000812FC,word,1520010F   // bne t1,zero,0x8173c
+patch=1,EE,00081300,word,8E0A10AC   // lw t2,0x10ac(s0)
+patch=1,EE,00081304,word,3C0B4120   // lui t3,0x4120 // 10.0
+patch=1,EE,00081308,word,014B502A   // slt t2,t2,t3
+patch=1,EE,0008130C,word,1540010B   // bne t2,zero,0x8173c
+patch=1,EE,00081310,word,8E080F40   // lw t0,0xf40(s0)
+patch=1,EE,00081314,word,8E090F4C   // lw t1,0xf4c(s0)
+patch=1,EE,00081318,word,01094025   // or t0,t0,t1
+patch=1,EE,0008131C,word,31091000   // andi t1,t0,0x1000
+patch=1,EE,00081320,word,15200004   // bne t1,zero,0x81334
+patch=1,EE,00081324,word,24040000   // li a0,0
+patch=1,EE,00081328,word,31092000   // andi t1,t0,0x2000
+patch=1,EE,0008132C,word,11200103   // beq t1,zero,0x8173c
+patch=1,EE,00081330,word,24040001   // li a0,1
+patch=1,EE,00081334,word,8E0A0F78   // lw t2,0xf78(s0) // running type
+patch=1,EE,00081338,word,00045880   // sll t3,a0,2
+patch=1,EE,0008133C,word,01705821   // addu t3,t3,s0
+patch=1,EE,00081340,word,15440006   // bne t2,a0,0x8135c
+patch=1,EE,00081344,word,8D650F7C   // lw a1,0xf7c(t3)
+patch=1,EE,00081348,word,8E0C0004   // lw t4,4(s0)
+patch=1,EE,0008134C,word,000C6080   // sll t4,t4,2
+patch=1,EE,00081350,word,3C0D0008   // lui t5,8
+patch=1,EE,00081354,word,01AC6821   // addu t5,t5,t4
+patch=1,EE,00081358,word,8DA50FB0   // lw a1,0xfb0(t5)
+patch=1,EE,0008135C,word,04A000F7   // bltz a1,0x8173c
+patch=1,EE,00081360,word,30A500FF   // andi a1,a1,0xff
+patch=1,EE,00081364,word,8E0E10A0   // lw t6,0x10a0(s0)
+patch=1,EE,00081368,word,95CF0000   // lhu t7,0(t6)
+patch=1,EE,0008136C,word,080205AB   // j 0x816ac
+patch=1,EE,00081370,word,25CE0004   // addiu t6,t6,4
+patch=1,EE,000816AC,word,11E00023   // beq t7,zero,0x8173c
+patch=1,EE,000816B0,word,25EFFFFF   // addiu t7,t7,-1
+patch=1,EE,000816B4,word,8DD80000   // lw t8,0(t6)
+patch=1,EE,000816B8,word,25CE0004   // addiu t6,t6,4
+patch=1,EE,000816BC,word,97190002   // lhu t9,2(t8)
+patch=1,EE,000816C0,word,2739FFF8   // addiu t9,t9,-8
+patch=1,EE,000816C4,word,1720FFF9   // bne t9,zero,0x816ac
+patch=1,EE,000816C8,word,8F190004   // lw t9,4(t8)
+patch=1,EE,000816CC,word,1724FFF7   // bne t9,a0,0x816ac
+patch=1,EE,000816D0,word,87030008   // lh v1,8(t8) // pair count
+patch=1,EE,000816D4,word,2718000C   // addiu t8,t8,0xc
+patch=1,EE,000816D8,word,1860FFF4   // blez v1,0x816ac
+patch=1,EE,000816DC,word,2463FFFF   // addiu v1,v1,-1
+patch=1,EE,000816E0,word,97190000   // lhu t9,0(t8) // arte
+patch=1,EE,000816E4,word,27180004   // addiu t8,t8,4
+patch=1,EE,000816E8,word,1725FFFB   // bne t9,a1,0x816d8
+patch=1,EE,000816EC,word,00000000   // nop
+patch=1,EE,000816F0,word,9702FFFE   // lhu v0,-2(t8) // action
+patch=1,EE,000816F4,word,A60210B6   // sh v0,0x10b6(s0)
+patch=1,EE,000816F8,word,AFA40018   // sw a0,0x18(sp)
+patch=1,EE,000816FC,word,AFA5001C   // sw a1,0x1c(sp)
+patch=1,EE,00081700,word,8E0A0F78   // lw t2,0xf78(s0)
+patch=1,EE,00081704,word,240BFFFF   // li t3,-1
+patch=1,EE,00081708,word,114B0006   // beq t2,t3,0x81724
+patch=1,EE,0008170C,word,000A5080   // sll t2,t2,2
+patch=1,EE,00081710,word,01505021   // addu t2,t2,s0
+patch=1,EE,00081714,word,AD4B0F7C   // sw t3,0xf7c(t2)
+patch=1,EE,00081718,word,AE0B0F78   // sw t3,0xf78(s0)
+patch=1,EE,0008171C,word,0C0A7CC4   // jal 0x29f310
+patch=1,EE,00081720,word,2604017C   // addiu a0,s0,0x17c
+patch=1,EE,00081724,word,8FA40018   // lw a0,0x18(sp)
+patch=1,EE,00081728,word,8FA5001C   // lw a1,0x1c(sp)
+patch=1,EE,0008172C,word,AE040F78   // sw a0,0xf78(s0)
+patch=1,EE,00081730,word,00045880   // sll t3,a0,2
+patch=1,EE,00081734,word,01705821   // addu t3,t3,s0
+patch=1,EE,00081738,word,AD650F7C   // sw a1,0xf7c(t3)
+patch=1,EE,0008173C,word,DFBF0010   // ld ra,0x10(sp)
+patch=1,EE,00081740,word,7BB00000   // lq s0,0(sp)
+patch=1,EE,00081744,word,03E00008   // jr ra
+patch=1,EE,00081748,word,27BD0020   // addiu sp,sp,0x20
+
 [Run speed 2x]
 // The field's player control (FUN_001cda50) moves the player by the stick times 0.25 each update.
 patch=1,EE,001CDAB8,word,3C033F00   // lui v1,0x3f00 (0.25 * 2)
@@ -124,6 +250,8 @@ patch=1,EE,00081014,word,4601AD42   // mul.s f21,f21,f1
 
 [60 FPS]
 description=Set the EE cycle rate to 180% and enable thread pinning.
+// Built from 60fps.src by mkpnach.py (which assembles it with PCSX2's assembler, where bare numbers are hex; PCSX2 must
+// be running).
 // The game updates once every 2 vsyncs: FUN_00139340 waits for another vsync when the vsync count's parity (gp-0x7b74)
 // isn't the one it waits for (gp-0x7b70). Don't, so everything runs at 60 FPS, and halve what advances per update below.
 patch=1,EE,0013942C,word,00000000   // nop // was bne v1,v0,0x139478
@@ -539,7 +667,8 @@ patch=1,EE,001DC4C8,word,00000000   // nop
 // set it halfway between the two positions (0x80000, 0x80010; the halfway one is 0x80020) for the first frame, and to where
 // the script set it when the wait ends (0x8003A is set until then, 0x8003C is the actor).
 // (0x81DC0-0x81FFF was the boot loader's stack, so caves don't go there. 0x80310-0x80DFF belongs to the 24 arte slots cheat, also
-// variables and tables that its build.py writes outside its pnach lines, and 0x80F00-0x80F44 to No damage.)
+// variables and tables that its build.py writes outside its pnach lines, 0x80F00-0x80F44 to No damage, and
+// 0x80FB0-0x80FD7, 0x812B0-0x81373 and 0x81670-0x8174B to Arte canceller.)
 patch=1,EE,001D8DF8,word,08020010   // j 0x80040
 patch=1,EE,001D8DFC,word,00000000   // nop
 patch=1,EE,00080040,word,3C010008   // lui at,8

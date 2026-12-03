@@ -16,6 +16,8 @@ Lists the numbers of the encounter groups and stages of every boss fight in the 
 
 `SLPS-25172_A86BA5E4.pnach` includes miscellaneous cheats, ucuckic's cheat for 4 extra arte slots, and cheats to re-fight every boss.
 
+`patches/SLPS-25172_A86BA5E4.pnach` is a widescreen patch that doesn't stretch 2D fields or the UI. Put it in `%USERPROFILE%\Documents\PCSX2\patches` (Windows) or `~/.config/PCSX2/patches` (Linux). Set Graphics → FMV Aspect Ratio Override → Standard (4:3) in PCSX2 to not stretch FMVs.
+
 ## Rebirth PS2
 
 `SLPS-25450_B4EC196F.pnach` includes cheats for:

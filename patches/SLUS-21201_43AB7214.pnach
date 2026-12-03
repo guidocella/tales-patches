@@ -292,3 +292,915 @@ patch=1,EE,00091970,word,27BD0030
 patch=1,EE,00091974,word,27BDFFB0
 patch=1,EE,00091978,word,0808E742
 patch=1,EE,0009197C,word,3C033B80
+
+[60 FPS]
+description=Set the EE cycle rate to 180% and enable thread pinning.
+// Built from 60fps.src by mkpnach.py (which assembles it with PCSX2's assembler, where bare numbers are hex; PCSX2 must
+// be running).
+// The game updates once every 2 vsyncs: FUN_00139310 waits for another vsync when the vsync count's parity (gp-0x7b74)
+// isn't the one it waits for (gp-0x7b70). Don't, so everything runs at 60 FPS, and halve what advances per update below.
+patch=1,EE,001393FC,word,00000000   // nop // was bne v1,v0,0x139448
+
+// Battles: halve the battle's timestep.
+patch=1,EE,002E34A0,word,08020558   // j 0x81560
+patch=1,EE,00081560,word,C4800068   // lwc1 f0,0x68(a0)
+patch=1,EE,00081564,word,3C023F00   // lui v0,0x3f00
+patch=1,EE,00081568,word,44826800   // mtc1 v0,f13
+patch=1,EE,0008156C,word,460D0002   // mul.s f0,f0,f13
+patch=1,EE,00081570,word,080B8D29   // j 0x2e34a4
+patch=1,EE,00081574,word,00000000   // nop
+
+// The field's timestep (animations, effects), also while a menu is open (bit 0 of the field's +0x34, which also stops its
+// actors). The menus' cursors, key repeat, sprite animations and tweens are fixed below.
+patch=1,EE,00168864,word,3C023F00   // lui v0,0x3f00
+
+// The timestep of the scene manager (FUN_001ea850; [0x3db31c] +0x24) that the field, the world map, the title screen and
+// battles update and draw (effects, lights, the map's animation like flowing water) and that 2D layers use: battles set
+// it to their halved timestep every update (FUN_00336080), but it's created as 1 and the victory screen (FUN_00381bb0)
+// sets it to 1. FUN_00164d40 passes it, or 1 without a scene, to the 2D layers (e.g. the event overlay, letterbox bars,
+// screen fades) with a second timestep of 1.
+patch=1,EE,001EA92C,word,3C023F00   // lui v0,0x3f00
+patch=1,EE,00381C48,word,3C033F00   // lui v1,0x3f00
+patch=1,EE,00164D44,word,3C023F00   // lui v0,0x3f00
+patch=1,EE,00164D70,word,3C023F00   // lui v0,0x3f00
+
+// ...and the step of motion interpolators (walking, camera), which ignore the timestep.
+patch=1,EE,0016BCB0,word,08020580   // j 0x81600
+patch=1,EE,00081600,word,C4820000   // lwc1 f2,0(a0)
+patch=1,EE,00081604,word,3C033F00   // lui v1,0x3f00
+patch=1,EE,00081608,word,44830000   // mtc1 v1,f0
+patch=1,EE,0008160C,word,00000000   // nop
+patch=1,EE,00081610,word,46006302   // mul.s f12,f12,f0
+patch=1,EE,00081614,word,0805AF2E   // j 0x16bcb8
+patch=1,EE,00081618,word,3C033F80   // lui v1,0x3f80
+
+// The field's encounter gauge decreases by the distance walked in an update, which is already halved. Its update
+// (FUN_002d4410, also called by the world map) also counts down the updates an item that changes the encounter rate lasts
+// (0x4a7e1c): count on alternate updates (0x815E1 is the toggle). t1 is the decrement.
+patch=1,EE,002D4410,word,08020740   // j 0x81d00
+patch=1,EE,002D4414,word,27BDFFE0   // addiu sp,sp,-0x20
+patch=1,EE,002D4538,word,00892821   // addu a1,a0,t1
+patch=1,EE,002D4614,word,00892821   // addu a1,a0,t1
+patch=1,EE,00081D00,word,3C010008   // lui at,8
+patch=1,EE,00081D04,word,902915E1   // lbu t1,0x15E1(at)
+patch=1,EE,00081D08,word,39290001   // xori t1,t1,1
+patch=1,EE,00081D0C,word,A02915E1   // sb t1,0x15E1(at)
+patch=1,EE,00081D10,word,00094823   // subu t1,zero,t1
+patch=1,EE,00081D14,word,080B5106   // j 0x2d4418
+patch=1,EE,00081D18,word,FFBF0000   // sd ra,0(sp)
+
+// The per-frame distance that picks the walk or run animation, and the turn animation's rate, assume 30 FPS.
+patch=1,EE,001BABF0,word,08020598   // j 0x81660
+patch=1,EE,001BABF4,word,00000000   // nop
+patch=1,EE,00081660,word,4615AD40   // add.s f21,f21,f21
+patch=1,EE,00081664,word,3C023B03   // lui v0,0x3b03
+patch=1,EE,00081668,word,0806EAFE   // j 0x1babf8
+patch=1,EE,0008166C,word,3442126F   // ori v0,v0,0x126f
+patch=1,EE,001BB010,word,3C024220   // lui v0,0x4220 // 40 (was 20)
+
+// The animation code multiplies the playback speed by the timestep twice (FUN_001cd7c0 stores speed * timestep, then
+// FUN_001c3ef0 multiplies it by the timestep again), so divide it back out before it's stored. Without this, animations
+// that aren't restarted every frame slow to a stop, which stalled events waiting for them.
+patch=1,EE,001CDA8C,word,080205D8   // j 0x81760
+patch=1,EE,001CDA90,word,00000000   // nop
+patch=1,EE,00081760,word,44800000   // mtc1 zero,f0
+patch=1,EE,00081764,word,4600A832   // c.eq.s f21,f0
+patch=1,EE,00081768,word,45010002   // bc1t 0x81774
+patch=1,EE,0008176C,word,00000000   // nop
+patch=1,EE,00081770,word,4615A503   // div.s f20,f20,f21
+patch=1,EE,00081774,word,0807362F   // j 0x1cd8bc
+patch=1,EE,00081778,word,E6740064   // swc1 f20,0x64(s3)
+
+// Event and skit portraits, whose update (FUN_001e82d0) counts updates for its moves (+0x78 against +0x74), fades (+0x3c
+// per update), scaling (+0xe8 against +0xec), blinking and lip sync: run it every frame with half steps, but on alternate
+// frames (0x815F4 is the toggle, 0x815F5 is set on these frames) don't count updates or blink.
+patch=1,EE,0016D27C,word,080205EC   // j 0x817b0
+patch=1,EE,0016D280,word,00000000   // nop
+patch=1,EE,000817B0,word,3C010008   // lui at,8
+patch=1,EE,000817B4,word,902215F4   // lbu v0,0x15F4(at)
+patch=1,EE,000817B8,word,38420001   // xori v0,v0,1
+patch=1,EE,000817BC,word,A02215F4   // sb v0,0x15F4(at)
+patch=1,EE,000817C0,word,2C430001   // sltiu v1,v0,1
+patch=1,EE,000817C4,word,A02315F5   // sb v1,0x15F5(at)
+patch=1,EE,000817C8,word,3C023F80   // lui v0,0x3f80
+patch=1,EE,000817CC,word,0805B4A1   // j 0x16d284
+patch=1,EE,000817D0,word,44826000   // mtc1 v0,f12
+// Skip the loop over the portrait's eyes and mouth (+0x7c counts them).
+patch=1,EE,001E82EC,word,0C020500   // jal 0x81400
+patch=1,EE,001E82F0,word,7FB00000   // sq s0,0(sp)
+patch=1,EE,00081400,word,9082007C   // lbu v0,0x7c(a0)
+patch=1,EE,00081404,word,3C010008   // lui at,8
+patch=1,EE,00081408,word,902115F5   // lbu at,0x15F5(at)
+patch=1,EE,0008140C,word,03E00008   // jr ra
+patch=1,EE,00081410,word,0001100B   // movn v0,zero,at
+// Don't count updates of moves, scaling and the portrait (+0x10).
+patch=1,EE,001E866C,word,0C020505   // jal 0x81414
+patch=1,EE,001E8670,word,8E020078   // lw v0,0x78(s0)
+patch=1,EE,001E877C,word,0C020505   // jal 0x81414
+patch=1,EE,001E8780,word,8E0200E8   // lw v0,0xe8(s0)
+patch=1,EE,001E8B70,word,0C02050A   // jal 0x81428
+patch=1,EE,001E8B74,word,8E030010   // lw v1,0x10(s0)
+patch=1,EE,00081414,word,3C010008   // lui at,8
+patch=1,EE,00081418,word,902115F5   // lbu at,0x15F5(at)
+patch=1,EE,0008141C,word,38210001   // xori at,at,1
+patch=1,EE,00081420,word,03E00008   // jr ra
+patch=1,EE,00081424,word,00411021   // addu v0,v0,at
+patch=1,EE,00081428,word,3C010008   // lui at,8
+patch=1,EE,0008142C,word,902115F5   // lbu at,0x15F5(at)
+patch=1,EE,00081430,word,38210001   // xori at,at,1
+patch=1,EE,00081434,word,03E00008   // jr ra
+patch=1,EE,00081438,word,00611821   // addu v1,v1,at
+// Halve the steps of moves (+0x6c, +0x70), fades (+0x3c) and scaling (+0xf4).
+patch=1,EE,001E8690,word,0C020518   // jal 0x81460
+patch=1,EE,001E86A0,word,0C02051A   // jal 0x81468
+patch=1,EE,001E86D8,word,0C02051C   // jal 0x81470
+patch=1,EE,001E876C,word,0C02051E   // jal 0x81478
+patch=1,EE,0008143C,word,3C013F00   // lui at,0x3f00
+patch=1,EE,00081440,word,44811000   // mtc1 at,f2
+patch=1,EE,00081444,word,00000000   // nop
+patch=1,EE,00081448,word,03E00008   // jr ra
+patch=1,EE,0008144C,word,46020842   // mul.s f1,f1,f2
+patch=1,EE,00081460,word,0802050F   // j 0x8143c
+patch=1,EE,00081464,word,C601006C   // lwc1 f1,0x6c(s0)
+patch=1,EE,00081468,word,0802050F   // j 0x8143c
+patch=1,EE,0008146C,word,C6010070   // lwc1 f1,0x70(s0)
+patch=1,EE,00081470,word,0802050F   // j 0x8143c
+patch=1,EE,00081474,word,C601003C   // lwc1 f1,0x3c(s0)
+patch=1,EE,00081478,word,0802050F   // j 0x8143c
+patch=1,EE,0008147C,word,C60100F4   // lwc1 f1,0xf4(s0)
+// The menu's status screen (FUN_0037b8d0) updates its portrait with FUN_001ded80 every frame too, which blinked twice as fast:
+// toggle 0x815F4 and set 0x815F5 there as well.
+patch=1,EE,0037B904,word,0C0200AC   // jal 0x802b0
+patch=1,EE,000802B0,word,3C010008   // lui at,8
+patch=1,EE,000802B4,word,902215F4   // lbu v0,0x15F4(at)
+patch=1,EE,000802B8,word,38420001   // xori v0,v0,1
+patch=1,EE,000802BC,word,A02215F4   // sb v0,0x15F4(at)
+patch=1,EE,000802C0,word,2C430001   // sltiu v1,v0,1
+patch=1,EE,000802C4,word,08077B60   // j 0x1ded80
+patch=1,EE,000802C8,word,A02315F5   // sb v1,0x15F5(at)
+
+// The message and choice windows (FUN_0027d0f0, FUN_00280420), which FUN_0016d230 updates in every mode, step their text
+// and cursor once per update and return early when the timestep is below 1: pass them 1 and 0 on alternate frames (0x815F6
+// is the toggle, the timestep goes in 0x815E8). They read button presses (0x496ad0), so presses from a skipped frame are
+// collected in 0x815F0 and added to the pad's presses while they run, then the presses are restored (0x815EC, 0x815F7 is
+// set if needed).
+patch=1,EE,0016D2B0,word,08020610   // j 0x81840
+patch=1,EE,0016D2B4,word,00000000   // nop
+patch=1,EE,0016D2E4,word,3C020008   // lui v0,8
+patch=1,EE,0016D2EC,word,C44C15E8   // lwc1 f12,0x15E8(v0)
+patch=1,EE,0016D324,word,3C020008   // lui v0,8
+patch=1,EE,0016D328,word,C44C15E8   // lwc1 f12,0x15E8(v0)
+patch=1,EE,0016D29C,word,0802063C   // j 0x818f0
+patch=1,EE,00081840,word,3C010008   // lui at,8
+patch=1,EE,00081844,word,A02015F7   // sb zero,0x15F7(at)
+patch=1,EE,00081848,word,902215F6   // lbu v0,0x15F6(at)
+patch=1,EE,0008184C,word,38420001   // xori v0,v0,1
+patch=1,EE,00081850,word,A02215F6   // sb v0,0x15F6(at)
+patch=1,EE,00081854,word,3C050049   // lui a1,0x49
+patch=1,EE,00081858,word,8CA66AD0   // lw a2,0x6ad0(a1)
+patch=1,EE,0008185C,word,8C2715F0   // lw a3,0x15F0(at)
+patch=1,EE,00081860,word,00E63825   // or a3,a3,a2
+patch=1,EE,00081864,word,AC2715F0   // sw a3,0x15F0(at)
+patch=1,EE,00081868,word,10400007   // beqz v0,0x81888
+patch=1,EE,0008186C,word,00001821   // move v1,zero
+patch=1,EE,00081870,word,ACA76AD0   // sw a3,0x6ad0(a1)
+patch=1,EE,00081874,word,AC2615EC   // sw a2,0x15EC(at)
+patch=1,EE,00081878,word,24020001   // li v0,1
+patch=1,EE,0008187C,word,A02215F7   // sb v0,0x15F7(at)
+patch=1,EE,00081880,word,AC2015F0   // sw zero,0x15F0(at)
+patch=1,EE,00081884,word,3C033F80   // lui v1,0x3f80
+patch=1,EE,00081888,word,AC2315E8   // sw v1,0x15E8(at)
+patch=1,EE,0008188C,word,3C04004A   // lui a0,0x4a
+patch=1,EE,00081890,word,0C07FF40   // jal 0x1ffd00
+patch=1,EE,00081894,word,24849950   // addiu a0,a0,-0x66b0
+patch=1,EE,00081898,word,0805B4AF   // j 0x16d2bc
+patch=1,EE,0008189C,word,00000000   // nop
+patch=1,EE,000818F0,word,3C010008   // lui at,8
+patch=1,EE,000818F4,word,902215F7   // lbu v0,0x15F7(at)
+patch=1,EE,000818F8,word,10400004   // beqz v0,0x8190c
+patch=1,EE,000818FC,word,A02015F7   // sb zero,0x15F7(at)
+patch=1,EE,00081900,word,8C2215EC   // lw v0,0x15EC(at)
+patch=1,EE,00081904,word,3C030049   // lui v1,0x49
+patch=1,EE,00081908,word,AC626AD0   // sw v0,0x6ad0(v1)
+patch=1,EE,0008190C,word,0805B4D0   // j 0x16d340
+patch=1,EE,00081910,word,00000000   // nop
+
+// The choice window's cursor bobs by advancing an angle (+0x44) a third of a radian per update: on the frames the choice
+// window skips, only move the cursor (0x815E0 is set while doing so), and advance it by a sixth.
+patch=1,EE,00280434,word,08020690   // j 0x81a40
+patch=1,EE,00081A40,word,0080802D   // dmove s0,a0
+patch=1,EE,00081A44,word,E7B40000   // swc1 f20,0(sp)
+patch=1,EE,00081A48,word,46006034   // c.lt.s f12,f0
+patch=1,EE,00081A4C,word,45010003   // bc1t 0x81a5c
+patch=1,EE,00081A50,word,00000000   // nop
+patch=1,EE,00081A54,word,080A0112   // j 0x280448
+patch=1,EE,00081A58,word,00000000   // nop
+patch=1,EE,00081A5C,word,92030038   // lbu v1,0x38(s0)
+patch=1,EE,00081A60,word,30610001   // andi at,v1,1
+patch=1,EE,00081A64,word,10200009   // beqz at,0x81a8c
+patch=1,EE,00081A68,word,30610080   // andi at,v1,0x80
+patch=1,EE,00081A6C,word,14200007   // bnez at,0x81a8c
+patch=1,EE,00081A70,word,9201003A   // lbu at,0x3a(s0)
+patch=1,EE,00081A74,word,30210038   // andi at,at,0x38
+patch=1,EE,00081A78,word,14200004   // bnez at,0x81a8c
+patch=1,EE,00081A7C,word,3C010008   // lui at,8
+patch=1,EE,00081A80,word,24020001   // li v0,1
+patch=1,EE,00081A84,word,080A020D   // j 0x280834
+patch=1,EE,00081A88,word,A02215E0   // sb v0,0x15E0(at)
+patch=1,EE,00081A8C,word,080A0425   // j 0x281094
+patch=1,EE,00081A90,word,00000000   // nop
+patch=1,EE,002808F0,word,080206A8   // j 0x81aa0
+patch=1,EE,00081AA0,word,3C033E2A   // lui v1,0x3e2a
+patch=1,EE,00081AA4,word,3463AAAB   // ori v1,v1,0xaaab
+patch=1,EE,00081AA8,word,44830800   // mtc1 v1,f1
+patch=1,EE,00081AAC,word,3C010008   // lui at,8
+patch=1,EE,00081AB0,word,902215E0   // lbu v0,0x15E0(at)
+patch=1,EE,00081AB4,word,1040000D   // beqz v0,0x81aec
+patch=1,EE,00081AB8,word,00000000   // nop
+patch=1,EE,00081ABC,word,A02015E0   // sb zero,0x15E0(at)
+patch=1,EE,00081AC0,word,3C0240C9   // lui v0,0x40c9
+patch=1,EE,00081AC4,word,34420FDB   // ori v0,v0,0xfdb
+patch=1,EE,00081AC8,word,44820000   // mtc1 v0,f0
+patch=1,EE,00081ACC,word,00000000   // nop
+patch=1,EE,00081AD0,word,46011040   // add.s f1,f2,f1
+patch=1,EE,00081AD4,word,46000836   // c.le.s f1,f0
+patch=1,EE,00081AD8,word,45010002   // bc1t 0x81ae4
+patch=1,EE,00081ADC,word,00000000   // nop
+patch=1,EE,00081AE0,word,46000841   // sub.s f1,f1,f0
+patch=1,EE,00081AE4,word,080A0425   // j 0x281094
+patch=1,EE,00081AE8,word,E6010044   // swc1 f1,0x44(s0)
+patch=1,EE,00081AEC,word,080A023F   // j 0x2808fc
+patch=1,EE,00081AF0,word,00000000   // nop
+// The bob is only ±2 pixels and the cursor's x is rounded to a whole pixel, so it moves in steps: keep the rounding error
+// (0x815D8) and the cursor's sprite (0x815DC), and add the error to the x of that sprite's vertices (FUN_00239d00), which
+// are floats, so it can be drawn between pixels when upscaling.
+patch=1,EE,00280898,word,0C020650   // jal 0x81940
+patch=1,EE,00081940,word,46000064   // cvt.w.s f1,f0
+patch=1,EE,00081944,word,46800860   // cvt.s.w f1,f1
+patch=1,EE,00081948,word,46000841   // sub.s f1,f1,f0
+patch=1,EE,0008194C,word,46000024   // cvt.w.s f0,f0
+patch=1,EE,00081950,word,3C010008   // lui at,8
+patch=1,EE,00081954,word,E42115D8   // swc1 f1,0x15D8(at)
+patch=1,EE,00081958,word,03E00008   // jr ra
+patch=1,EE,0008195C,word,AC2415DC   // sw a0,0x15DC(at)
+patch=1,EE,00239DE0,word,0C020520   // jal 0x81480
+patch=1,EE,00239DE4,word,44820800   // mtc1 v0,f1
+patch=1,EE,00239E4C,word,0C020520   // jal 0x81480
+patch=1,EE,00239E50,word,44820800   // mtc1 v0,f1
+patch=1,EE,00239EB8,word,0C020520   // jal 0x81480
+patch=1,EE,00239EBC,word,44820800   // mtc1 v0,f1
+patch=1,EE,00239F2C,word,0C020520   // jal 0x81480
+patch=1,EE,00239F30,word,44820800   // mtc1 v0,f1
+patch=1,EE,00081480,word,46800860   // cvt.s.w f1,f1
+patch=1,EE,00081484,word,3C010008   // lui at,8
+patch=1,EE,00081488,word,8C2115DC   // lw at,0x15DC(at)
+patch=1,EE,0008148C,word,14300003   // bne at,s0,0x8149c
+patch=1,EE,00081490,word,3C010008   // lui at,8
+patch=1,EE,00081494,word,C42315D8   // lwc1 f3,0x15D8(at)
+patch=1,EE,00081498,word,46030840   // add.s f1,f1,f3
+patch=1,EE,0008149C,word,03E00008   // jr ra
+patch=1,EE,000814A0,word,00000000   // nop
+
+// The message window's "next" cursors (US: FUN_0027e6d0, called by the window's update FUN_0027d0f0 at 0x27e14c, picks one
+// of three sprites at +0x28/+0x2c/+0x30 by +0x4e) bob vertically by advancing an angle (+0x44) a quarter radian per update:
+// on the frames the message window skips, run the bob (0x27e8e4 to the end of FUN_0027e6d0) if the cursor function ran for
+// the window on the last update (0x815C8 holds the window then), and advance it by an eighth.
+patch=1,EE,00081200,word,45010007   // bc1t 0x81220
+patch=1,EE,00081204,word,3C010008   // lui at,8
+patch=1,EE,00081208,word,8C2215C8   // lw v0,0x15C8(at)
+patch=1,EE,0008120C,word,14530002   // bne v0,s3,0x81218
+patch=1,EE,00081210,word,00000000   // nop
+patch=1,EE,00081214,word,AC2015C8   // sw zero,0x15C8(at)
+patch=1,EE,00081218,word,0809F44C   // j 0x27d130
+patch=1,EE,0008121C,word,00000000   // nop
+patch=1,EE,00081220,word,8C2215C8   // lw v0,0x15C8(at)
+patch=1,EE,00081224,word,14530003   // bne v0,s3,0x81234
+patch=1,EE,00081228,word,00000000   // nop
+patch=1,EE,0008122C,word,0C020498   // jal 0x81260
+patch=1,EE,00081230,word,00000000   // nop
+patch=1,EE,00081234,word,0809F85B   // j 0x27e16c
+patch=1,EE,00081238,word,00000000   // nop
+// The bob as a function of the window in s3: FUN_0027e6d0's frame (ra at +0x10, s0 at 0), then its code from 0x27e8e4.
+patch=1,EE,00081260,word,27BDFFE0   // addiu sp,sp,-0x20
+patch=1,EE,00081264,word,FFBF0010   // sd ra,0x10(sp)
+patch=1,EE,00081268,word,7FB00000   // sq s0,0(sp)
+patch=1,EE,0008126C,word,0809FA39   // j 0x27e8e4
+patch=1,EE,00081270,word,0260802D   // dmove s0,s3
+// Record the window when the update calls the cursor function.
+patch=1,EE,0027E14C,word,0C02049D   // jal 0x81274
+patch=1,EE,00081274,word,3C010008   // lui at,8
+patch=1,EE,00081278,word,AC2415C8   // sw a0,0x15C8(at)
+patch=1,EE,0008127C,word,0809F9B4   // j 0x27e6d0
+patch=1,EE,00081280,word,00000000   // nop
+patch=1,EE,0027E920,word,3C033E00   // lui v1,0x3e00 // 0.125
+// Their y is rounded to a whole pixel too: keep the error (0x815D0) and the sprite (0x815D4) like the choice cursor's.
+patch=1,EE,0027EBB0,word,0C020532   // jal 0x814c8 // was cvt.w.s f0,f0
+patch=1,EE,0027EC14,word,0C020532   // jal 0x814c8 // was addiu v1,v0,-0x21
+patch=1,EE,0027EC18,word,2443FFDF   // addiu v1,v0,-0x21 // was cvt.w.s f0,f0
+patch=1,EE,0027EC88,word,0C020532   // jal 0x814c8 // was cvt.w.s f0,f0
+patch=1,EE,000814C8,word,46000064   // cvt.w.s f1,f0
+patch=1,EE,000814CC,word,46800860   // cvt.s.w f1,f1
+patch=1,EE,000814D0,word,46010041   // sub.s f1,f0,f1
+patch=1,EE,000814D4,word,46000024   // cvt.w.s f0,f0
+patch=1,EE,000814D8,word,3C010008   // lui at,8
+patch=1,EE,000814DC,word,E42115D0   // swc1 f1,0x15D0(at)
+patch=1,EE,000814E0,word,03E00008   // jr ra
+patch=1,EE,000814E4,word,AC2415D4   // sw a0,0x15D4(at)
+patch=1,EE,00239DD4,word,0C020529   // jal 0x814a4
+patch=1,EE,00239DD8,word,44820800   // mtc1 v0,f1
+patch=1,EE,00239E40,word,0C020529   // jal 0x814a4
+patch=1,EE,00239E44,word,44820800   // mtc1 v0,f1
+patch=1,EE,00239EA4,word,0C020529   // jal 0x814a4
+patch=1,EE,00239EA8,word,44820800   // mtc1 v0,f1
+patch=1,EE,00239F18,word,0C020529   // jal 0x814a4
+patch=1,EE,00239F1C,word,44820800   // mtc1 v0,f1
+patch=1,EE,000814A4,word,468008A0   // cvt.s.w f2,f1
+patch=1,EE,000814A8,word,3C010008   // lui at,8
+patch=1,EE,000814AC,word,8C2115D4   // lw at,0x15D4(at)
+patch=1,EE,000814B0,word,14300003   // bne at,s0,0x814c0
+patch=1,EE,000814B4,word,3C010008   // lui at,8
+patch=1,EE,000814B8,word,C42315D0   // lwc1 f3,0x15D0(at)
+patch=1,EE,000814BC,word,46031080   // add.s f2,f2,f3
+patch=1,EE,000814C0,word,03E00008   // jr ra
+patch=1,EE,000814C4,word,00000000   // nop
+
+// Notices like "X joined the party!" (FUN_00285040, run every frame by the coroutines FUN_00220250 and FUN_0022c430) bob their
+// cursor by advancing an angle (+0x20) a quarter radian per update: an eighth. Its y is rounded to a whole pixel too: keep the
+// error like the message window's cursor's.
+patch=1,EE,002850DC,word,0C020532   // jal 0x814c8
+patch=1,EE,002850F4,word,3C033E00   // lui v1,0x3e00
+
+// The message window fades in and grows over 3 updates (+0x3c bits 14-16 count them, set by FUN_0027e5c0; alpha is 1 - 0.4n,
+// scale 1 - 0.1n) and fades out and shrinks over 3 (+0x3d bits 3-5, set by FUN_0027d090; alpha is 0.35n, and the scale is
+// multiplied by 0.9 each update). Count 5 and 6 updates with half steps (scale by sqrt(0.9)), and run them on the frames the
+// window skips too. The steps are at 0x81030.
+patch=1,EE,00081030,word,3E333333   // 0.175
+patch=1,EE,00081034,word,3F72DCE9   // sqrt(0.9)
+patch=1,EE,00081038,word,3E4CCCCD   // 0.2
+patch=1,EE,0008103C,word,3D4CCCCD   // 0.05
+patch=1,EE,0027D128,word,08020418   // j 0x81060
+patch=1,EE,00081060,word,45000067   // bc1f 0x81200
+patch=1,EE,00081064,word,8E63003C   // lw v1,0x3c(s3)
+patch=1,EE,00081068,word,30620002   // andi v0,v1,2
+patch=1,EE,0008106C,word,14400064   // bnez v0,0x81200
+patch=1,EE,00081070,word,00031AC2   // srl v1,v1,0xb
+patch=1,EE,00081074,word,3063003F   // andi v1,v1,0x3f
+patch=1,EE,00081078,word,10600061   // beqz v1,0x81200
+patch=1,EE,0008107C,word,00000000   // nop
+patch=1,EE,00081080,word,0809F44C   // j 0x27d130
+patch=1,EE,00081084,word,00000000   // nop
+patch=1,EE,0027D298,word,3C040008   // lui a0,8
+patch=1,EE,0027D2A0,word,C4801030   // lwc1 f0,0x1030(a0)
+patch=1,EE,0027D2A4,word,00000000   // nop
+patch=1,EE,0027D300,word,3C020008   // lui v0,8
+patch=1,EE,0027D308,word,C4401030   // lwc1 f0,0x1030(v0)
+patch=1,EE,0027D310,word,00000000   // nop
+patch=1,EE,0027D320,word,3C020008   // lui v0,8
+patch=1,EE,0027D324,word,C4541034   // lwc1 f20,0x1034(v0)
+patch=1,EE,0027D33C,word,00000000   // nop
+patch=1,EE,0027D6A0,word,3C040008   // lui a0,8
+patch=1,EE,0027D6A8,word,C4821038   // lwc1 f2,0x1038(a0)
+patch=1,EE,0027D6B8,word,00000000   // nop
+patch=1,EE,0027D710,word,3C040008   // lui a0,8
+patch=1,EE,0027D718,word,C4811038   // lwc1 f1,0x1038(a0)
+patch=1,EE,0027D728,word,00000000   // nop
+patch=1,EE,0027D768,word,3C020008   // lui v0,8
+patch=1,EE,0027D76C,word,C455103C   // lwc1 f21,0x103C(v0)
+patch=1,EE,0027D770,word,00000000   // nop
+// Start the fade out at 6...
+patch=1,EE,0027D094,word,30630002   // andi v1,v1,2
+patch=1,EE,0027D098,word,14600004   // bnez v1,0x27d0ac
+patch=1,EE,0027D09C,word,9086003D   // lbu a2,0x3d(a0)
+patch=1,EE,0027D0A0,word,30C600C7   // andi a2,a2,0xc7
+patch=1,EE,0027D0A4,word,34C60030   // ori a2,a2,0x30
+patch=1,EE,0027D0A8,word,A086003D   // sb a2,0x3d(a0)
+patch=1,EE,0027D0AC,word,03E00008   // jr ra
+patch=1,EE,0027D0B0,word,00000000   // nop
+// ...and the fade in at 5.
+patch=1,EE,0027E618,word,0C020429   // jal 0x810a4
+patch=1,EE,0027E674,word,0C020429   // jal 0x810a4
+patch=1,EE,000810A4,word,3C040001   // lui a0,1
+patch=1,EE,000810A8,word,03E00008   // jr ra
+patch=1,EE,000810AC,word,34844000   // ori a0,a0,0x4000
+
+// The event script command that closes it (FUN_001dcb10, a coroutine) waits 5 updates for the fade out, then destroys it:
+// wait 10 (s1 counts them).
+patch=1,EE,001DCB64,word,2411000A   // li s1,0xa
+patch=1,EE,001DCB68,word,0C0548C7   // jal 0x15231c
+patch=1,EE,001DCB6C,word,2631FFFF   // addiu s1,s1,-1
+patch=1,EE,001DCB70,word,1620FFFD   // bnez s1,0x1dcb68
+patch=1,EE,001DCB74,word,00000000   // nop
+patch=1,EE,001DCB78,word,00000000   // nop
+patch=1,EE,001DCB7C,word,00000000   // nop
+patch=1,EE,001DCB80,word,00000000   // nop
+patch=1,EE,001DCB84,word,00000000   // nop
+patch=1,EE,001DCB88,word,00000000   // nop
+
+// The event script's "wait N frames" command (FUN_001d91f0) waits N updates and then returns 0, which makes the script
+// yield until the next update, so it takes N+1 updates: wait 2N+1 (s0 is the count, s2 counts).
+// Scripts that move actors in a loop with "wait 0" (e.g. elevators) would otherwise move them twice as fast.
+// Those loops get an actor's position (FUN_001d5990), add to it and set it (FUN_001d5870), so the actor would move every other
+// frame: when "wait 0" follows getting and setting the same actor's position in the same script (0x80030 is the actor, 0x80034
+// the script, 0x80038 is set if it was set, 0x80039 if it's actor 0, whose position is also stored in the field's +0x150),
+// set it halfway between the two positions (0x80000, 0x80010; the halfway one is 0x80020) for the first frame, and to where
+// the script set it when the wait ends (0x8003A is set until then, 0x8003C is the actor).
+// (0x81DC0-0x81FFF was the boot loader's stack, so caves don't go there. 0x80310-0x80DFF belongs to the 24 arte slots cheat, also
+// variables and tables that its build.py writes outside its pnach lines, 0x80F00-0x80F44 to No damage, and
+// 0x80FB0-0x80FD7, 0x812B0-0x81373 and 0x81670-0x8174B to Arte canceller.)
+patch=1,EE,001D94B8,word,08020010   // j 0x80040
+patch=1,EE,001D94BC,word,00000000   // nop
+patch=1,EE,00080040,word,3C010008   // lui at,8
+patch=1,EE,00080044,word,A020003A   // sb zero,0x3A(at)
+patch=1,EE,00080048,word,90280038   // lbu t0,0x38(at)
+patch=1,EE,0008004C,word,A0200038   // sb zero,0x38(at)
+patch=1,EE,00080050,word,8C240030   // lw a0,0x30(at)
+patch=1,EE,00080054,word,AC200030   // sw zero,0x30(at)
+patch=1,EE,00080058,word,00108040   // sll s0,s0,1
+patch=1,EE,0008005C,word,26100001   // addiu s0,s0,1
+patch=1,EE,00080060,word,1100001D   // beqz t0,0x800d8
+patch=1,EE,00080064,word,0000902D   // dmove s2,zero
+patch=1,EE,00080068,word,3A090001   // xori t1,s0,1
+patch=1,EE,0008006C,word,1520001A   // bnez t1,0x800d8
+patch=1,EE,00080070,word,8C290034   // lw t1,0x34(at)
+patch=1,EE,00080074,word,15310018   // bne t1,s1,0x800d8
+patch=1,EE,00080078,word,78290010   // lq t1,0x10(at)
+patch=1,EE,0008007C,word,7C290020   // sq t1,0x20(at)
+patch=1,EE,00080080,word,3C093F00   // lui t1,0x3f00
+patch=1,EE,00080084,word,44891000   // mtc1 t1,f2
+patch=1,EE,00080088,word,C4200000   // lwc1 f0,0(at)
+patch=1,EE,0008008C,word,C4210010   // lwc1 f1,0x10(at)
+patch=1,EE,00080090,word,46010000   // add.s f0,f0,f1
+patch=1,EE,00080094,word,46020002   // mul.s f0,f0,f2
+patch=1,EE,00080098,word,E4200020   // swc1 f0,0x20(at)
+patch=1,EE,0008009C,word,C4200004   // lwc1 f0,4(at)
+patch=1,EE,000800A0,word,C4210014   // lwc1 f1,0x14(at)
+patch=1,EE,000800A4,word,46010000   // add.s f0,f0,f1
+patch=1,EE,000800A8,word,46020002   // mul.s f0,f0,f2
+patch=1,EE,000800AC,word,E4200024   // swc1 f0,0x24(at)
+patch=1,EE,000800B0,word,C4200008   // lwc1 f0,8(at)
+patch=1,EE,000800B4,word,C4210018   // lwc1 f1,0x18(at)
+patch=1,EE,000800B8,word,46010000   // add.s f0,f0,f1
+patch=1,EE,000800BC,word,46020002   // mul.s f0,f0,f2
+patch=1,EE,000800C0,word,E4200028   // swc1 f0,0x28(at)
+patch=1,EE,000800C4,word,24090001   // li t1,1
+patch=1,EE,000800C8,word,A029003A   // sb t1,0x3A(at)
+patch=1,EE,000800CC,word,AC24003C   // sw a0,0x3C(at)
+patch=1,EE,000800D0,word,0C020070   // jal 0x801c0
+patch=1,EE,000800D4,word,24250020   // addiu a1,at,0x20
+patch=1,EE,000800D8,word,08076531   // j 0x1d94c4
+patch=1,EE,000800DC,word,00000000   // nop
+// The end of the wait.
+patch=1,EE,001D94E8,word,0802003C   // j 0x800f0
+patch=1,EE,001D94EC,word,00000000   // nop
+patch=1,EE,000800F0,word,3C010008   // lui at,8
+patch=1,EE,000800F4,word,9028003A   // lbu t0,0x3A(at)
+patch=1,EE,000800F8,word,11000004   // beqz t0,0x8010c
+patch=1,EE,000800FC,word,A020003A   // sb zero,0x3A(at)
+patch=1,EE,00080100,word,8C24003C   // lw a0,0x3C(at)
+patch=1,EE,00080104,word,0C020070   // jal 0x801c0
+patch=1,EE,00080108,word,24250010   // addiu a1,at,0x10
+patch=1,EE,0008010C,word,0807657C   // j 0x1d95f0
+patch=1,EE,00080110,word,0000102D   // dmove v0,zero
+// Getting a position: keep the script, the actor and the position.
+patch=1,EE,001D5990,word,0802004C   // j 0x80130
+patch=1,EE,001D5994,word,00000000   // nop
+patch=1,EE,00080130,word,27BDFFB0   // addiu sp,sp,-0x50
+patch=1,EE,00080134,word,FFBF0030   // sd ra,0x30(sp)
+patch=1,EE,00080138,word,3C010008   // lui at,8
+patch=1,EE,0008013C,word,08075666   // j 0x1d5998
+patch=1,EE,00080140,word,AC240034   // sw a0,0x34(at)
+patch=1,EE,001D59D8,word,0C020054   // jal 0x80150
+patch=1,EE,00080150,word,27BDFFE0   // addiu sp,sp,-0x20
+patch=1,EE,00080154,word,FFBF0000   // sd ra,0(sp)
+patch=1,EE,00080158,word,AFA50010   // sw a1,0x10(sp)
+patch=1,EE,0008015C,word,3C010008   // lui at,8
+patch=1,EE,00080160,word,AC240030   // sw a0,0x30(at)
+patch=1,EE,00080164,word,0C06F2C8   // jal 0x1bcb20
+patch=1,EE,00080168,word,A0200038   // sb zero,0x38(at)
+patch=1,EE,0008016C,word,8FA50010   // lw a1,0x10(sp)
+patch=1,EE,00080170,word,78A80000   // lq t0,0(a1)
+patch=1,EE,00080174,word,3C010008   // lui at,8
+patch=1,EE,00080178,word,7C280000   // sq t0,0(at)
+patch=1,EE,0008017C,word,DFBF0000   // ld ra,0(sp)
+patch=1,EE,00080180,word,03E00008   // jr ra
+patch=1,EE,00080184,word,27BD0020   // addiu sp,sp,0x20
+// Setting a position: keep it if it's the same actor's.
+patch=1,EE,001D594C,word,0C020064   // jal 0x80190
+patch=1,EE,00080190,word,3C010008   // lui at,8
+patch=1,EE,00080194,word,8C280030   // lw t0,0x30(at)
+patch=1,EE,00080198,word,15040007   // bne t0,a0,0x801b8
+patch=1,EE,0008019C,word,00000000   // nop
+patch=1,EE,000801A0,word,78A80000   // lq t0,0(a1)
+patch=1,EE,000801A4,word,7C280010   // sq t0,0x10(at)
+patch=1,EE,000801A8,word,24080001   // li t0,1
+patch=1,EE,000801AC,word,A0280038   // sb t0,0x38(at)
+patch=1,EE,000801B0,word,2E080001   // sltiu t0,s0,1
+patch=1,EE,000801B4,word,A0280039   // sb t0,0x39(at)
+patch=1,EE,000801B8,word,0806F28C   // j 0x1bca30
+patch=1,EE,000801BC,word,00000000   // nop
+// Set the position of the actor a0 to the vector at a1, like FUN_001d5870.
+patch=1,EE,000801C0,word,27BDFFE0   // addiu sp,sp,-0x20
+patch=1,EE,000801C4,word,FFBF0000   // sd ra,0(sp)
+patch=1,EE,000801C8,word,AFA40010   // sw a0,0x10(sp)
+patch=1,EE,000801CC,word,0C06F32C   // jal 0x1bccb0
+patch=1,EE,000801D0,word,AFA50014   // sw a1,0x14(sp)
+patch=1,EE,000801D4,word,8FA40010   // lw a0,0x10(sp)
+patch=1,EE,000801D8,word,0C06F28C   // jal 0x1bca30
+patch=1,EE,000801DC,word,8FA50014   // lw a1,0x14(sp)
+patch=1,EE,000801E0,word,3C010008   // lui at,8
+patch=1,EE,000801E4,word,90280039   // lbu t0,0x39(at)
+patch=1,EE,000801E8,word,11000004   // beqz t0,0x801fc
+patch=1,EE,000801EC,word,8FA50014   // lw a1,0x14(sp)
+patch=1,EE,000801F0,word,78A80000   // lq t0,0(a1)
+patch=1,EE,000801F4,word,8F8286E0   // lw v0,-0x7920(gp)
+patch=1,EE,000801F8,word,7C480150   // sq t0,0x150(v0)
+patch=1,EE,000801FC,word,DFBF0000   // ld ra,0(sp)
+patch=1,EE,00080200,word,03E00008   // jr ra
+patch=1,EE,00080204,word,27BD0020   // addiu sp,sp,0x20
+
+// Pushing and pulling blocks (FUN_001ce400) moves the player and the block with motion interpolators over 16 updates (+0x4c
+// counts them down) and then snaps them to the grid: count 32, or they snap back halfway...
+patch=1,EE,001CECCC,word,24030020   // li v1,0x20
+// ...and the animation is switched 2 updates in (+0x4c is 14): 4 (28).
+patch=1,EE,001CE80C,word,2402001C   // li v0,0x1c
+
+// The world map (FUN_00168f00, a coroutine) steps its logic (FUN_0020cf20) once per update without a timestep. Its effects,
+// map animation, motion interpolators (the camera) and 2D layers use the timesteps already halved above; set 0x815F9 while
+// its logic runs, for the models' animations below.
+patch=1,EE,00168FB8,word,0C0206D8   // jal 0x81b60
+patch=1,EE,00081B60,word,27BDFFF0   // addiu sp,sp,-0x10
+patch=1,EE,00081B64,word,FFBF0000   // sd ra,0(sp)
+patch=1,EE,00081B68,word,3C010008   // lui at,8
+patch=1,EE,00081B6C,word,24020001   // li v0,1
+patch=1,EE,00081B70,word,0C0833C8   // jal 0x20cf20
+patch=1,EE,00081B74,word,A02215F9   // sb v0,0x15F9(at)
+patch=1,EE,00081B78,word,3C010008   // lui at,8
+patch=1,EE,00081B7C,word,A02015F9   // sb zero,0x15F9(at)
+patch=1,EE,00081B80,word,DFBF0000   // ld ra,0(sp)
+patch=1,EE,00081B84,word,03E00008   // jr ra
+patch=1,EE,00081B88,word,27BD0010   // addiu sp,sp,0x10
+// Models' animations (FUN_001c3ef0), which the world map passes a timestep of 1.
+patch=1,EE,001C3EF0,word,08020735   // j 0x81cd4
+patch=1,EE,001C3EF4,word,27BDFF60   // addiu sp,sp,-0xa0
+patch=1,EE,00081CD4,word,3C010008   // lui at,8
+patch=1,EE,00081CD8,word,902115F9   // lbu at,0x15F9(at)
+patch=1,EE,00081CDC,word,10200005   // beqz at,0x81cf4
+patch=1,EE,00081CE0,word,FFBF0050   // sd ra,0x50(sp)
+patch=1,EE,00081CE4,word,3C013F00   // lui at,0x3f00
+patch=1,EE,00081CE8,word,44810000   // mtc1 at,f0
+patch=1,EE,00081CEC,word,00000000   // nop
+patch=1,EE,00081CF0,word,46006302   // mul.s f12,f12,f0
+patch=1,EE,00081CF4,word,08070FBE   // j 0x1c3ef8
+patch=1,EE,00081CF8,word,00000000   // nop
+// Its states (handlers at 0x4aaec0, called through FUN_0012f560) other than walking (7), the menu (8) and the destination choice
+// (13) count updates in many places (e.g. the warps in FUN_0020ba00): run them on alternate updates (0x815E2 is the toggle).
+// The menu and the choice window already run at 60 FPS in the field.
+patch=1,EE,0020D188,word,0C020753   // jal 0x81d4c
+patch=1,EE,00081D4C,word,24022180   // li v0,0x2180
+patch=1,EE,00081D50,word,00A21006   // srlv v0,v0,a1
+patch=1,EE,00081D54,word,30420001   // andi v0,v0,1
+patch=1,EE,00081D58,word,14400007   // bnez v0,0x81d78
+patch=1,EE,00081D5C,word,3C010008   // lui at,8
+patch=1,EE,00081D60,word,902215E2   // lbu v0,0x15E2(at)
+patch=1,EE,00081D64,word,38420001   // xori v0,v0,1
+patch=1,EE,00081D68,word,14400003   // bnez v0,0x81d78
+patch=1,EE,00081D6C,word,A02215E2   // sb v0,0x15E2(at)
+patch=1,EE,00081D70,word,03E00008   // jr ra
+patch=1,EE,00081D74,word,00001021   // move v0,zero
+patch=1,EE,00081D78,word,0804BD58   // j 0x12f560
+patch=1,EE,00081D7C,word,00000000   // nop
+// The destination choice (state 13, FUN_0020bf10) updates its choice window every update with a timestep of 1, so the cursor,
+// which moves while up or down is held (0x496ac8) after a 5-update move animation, moved twice as fast: pass it 1 and 0 on
+// alternate updates like the field's windows (0x80300 is the toggle), collect the held buttons and presses (0x496ac8,
+// 0x496ad0) of skipped updates in 0x80304 and 0x80308, add them while it runs, and restore them afterwards.
+patch=1,EE,0020C0F8,word,0C020084   // jal 0x80210
+patch=1,EE,00080210,word,3C010008   // lui at,8
+patch=1,EE,00080214,word,3C050049   // lui a1,0x49
+patch=1,EE,00080218,word,90220300   // lbu v0,0x300(at)
+patch=1,EE,0008021C,word,38420001   // xori v0,v0,1
+patch=1,EE,00080220,word,A0220300   // sb v0,0x300(at)
+patch=1,EE,00080224,word,8CA66AC8   // lw a2,0x6ac8(a1)
+patch=1,EE,00080228,word,8C270304   // lw a3,0x304(at)
+patch=1,EE,0008022C,word,00E63825   // or a3,a3,a2
+patch=1,EE,00080230,word,8CA86AD0   // lw t0,0x6ad0(a1)
+patch=1,EE,00080234,word,8C290308   // lw t1,0x308(at)
+patch=1,EE,00080238,word,01284825   // or t1,t1,t0
+patch=1,EE,0008023C,word,14400004   // bnez v0,0x80250
+patch=1,EE,00080240,word,AC270304   // sw a3,0x304(at)
+patch=1,EE,00080244,word,AC290308   // sw t1,0x308(at)
+patch=1,EE,00080248,word,03200008   // jr t9
+patch=1,EE,0008024C,word,44806000   // mtc1 zero,f12
+patch=1,EE,00080250,word,ACA76AC8   // sw a3,0x6ac8(a1)
+patch=1,EE,00080254,word,ACA96AD0   // sw t1,0x6ad0(a1)
+patch=1,EE,00080258,word,AC200304   // sw zero,0x304(at)
+patch=1,EE,0008025C,word,AC200308   // sw zero,0x308(at)
+patch=1,EE,00080260,word,27BDFFF0   // addiu sp,sp,-0x10
+patch=1,EE,00080264,word,AFBF0000   // sw ra,0(sp)
+patch=1,EE,00080268,word,AFA60004   // sw a2,4(sp)
+patch=1,EE,0008026C,word,0320F809   // jalr t9
+patch=1,EE,00080270,word,AFA80008   // sw t0,8(sp)
+patch=1,EE,00080274,word,8FA60004   // lw a2,4(sp)
+patch=1,EE,00080278,word,8FA80008   // lw t0,8(sp)
+patch=1,EE,0008027C,word,3C050049   // lui a1,0x49
+patch=1,EE,00080280,word,ACA66AC8   // sw a2,0x6ac8(a1)
+patch=1,EE,00080284,word,ACA86AD0   // sw t0,0x6ad0(a1)
+patch=1,EE,00080288,word,8FBF0000   // lw ra,0(sp)
+patch=1,EE,0008028C,word,03E00008   // jr ra
+patch=1,EE,00080290,word,27BD0010   // addiu sp,sp,0x10
+// Walking (FUN_0020a150) moves the player by the speed (+0x58) each update.
+patch=1,EE,0020A5F4,word,0802072B   // j 0x81cac
+patch=1,EE,00081CAC,word,3C013F00   // lui at,0x3f00
+patch=1,EE,00081CB0,word,44810000   // mtc1 at,f0
+patch=1,EE,00081CB4,word,00000000   // nop
+patch=1,EE,00081CB8,word,4600AD42   // mul.s f21,f21,f0
+patch=1,EE,00081CBC,word,0808297E   // j 0x20a5f8
+patch=1,EE,00081CC0,word,3C023C23   // lui v0,0x3c23
+// The camera's yaw velocity (+0x70) accelerates and decays by 0.2 degrees per update and eases into its limit by a factor of 0.2
+// (FUN_0020a150, FUN_0020ccd0): use 0.1 degrees and 1 - sqrt(0.8), and add half of it to the yaw (+0x6c).
+patch=1,EE,0020A96C,word,3C023AE4   // lui v0,0x3ae4
+patch=1,EE,0020A9A0,word,3C023AE4   // lui v0,0x3ae4
+patch=1,EE,0020A9DC,word,3C023AE4   // lui v0,0x3ae4
+patch=1,EE,0020AA68,word,3C023AE4   // lui v0,0x3ae4
+patch=1,EE,0020CD78,word,3C033AE4   // lui v1,0x3ae4
+patch=1,EE,0020AA0C,word,3C023DD8   // lui v0,0x3dd8
+patch=1,EE,0020AA14,word,3442368F   // ori v0,v0,0x368f
+patch=1,EE,0020AA40,word,3C023DD8   // lui v0,0x3dd8
+patch=1,EE,0020AA44,word,3442368F   // ori v0,v0,0x368f
+patch=1,EE,0020CE0C,word,0C020703   // jal 0x81c0c
+patch=1,EE,00081C0C,word,C6010070   // lwc1 f1,0x70(s0)
+patch=1,EE,00081C10,word,3C033F00   // lui v1,0x3f00
+patch=1,EE,00081C14,word,44831000   // mtc1 v1,f2
+patch=1,EE,00081C18,word,00000000   // nop
+patch=1,EE,00081C1C,word,03E00008   // jr ra
+patch=1,EE,00081C20,word,46020842   // mul.s f1,f1,f2
+// The camera's pitch eases out of the terrain by 0.16 (gp-0x7de4) per update (FUN_00296310): 1 - sqrt(0.84).
+patch=1,EE,00296688,word,0C02070D   // jal 0x81c34
+patch=1,EE,00081C34,word,3C033DAA   // lui v1,0x3daa
+patch=1,EE,00081C38,word,3463FA1C   // ori v1,v1,0xfa1c
+patch=1,EE,00081C3C,word,44830800   // mtc1 v1,f1
+patch=1,EE,00081C40,word,03E00008   // jr ra
+patch=1,EE,00081C44,word,00000000   // nop
+// The clock of the locations' models (+0x11c) counts updates.
+patch=1,EE,0020D1F4,word,3C033F00   // lui v1,0x3f00
+// The compass and the minimap (FUN_00214c30, FUN_00295c10) slide in and out in a number of updates: double it.
+patch=1,EE,00214C30,word,0802071D   // j 0x81c74
+patch=1,EE,00081C74,word,84880000   // lh t0,0(a0)
+patch=1,EE,00081C78,word,0808530E   // j 0x214c38
+patch=1,EE,00081C7C,word,00052840   // sll a1,a1,1
+patch=1,EE,00295C10,word,08020724   // j 0x81c90
+patch=1,EE,00081C90,word,84880000   // lh t0,0(a0)
+patch=1,EE,00081C94,word,080A5706   // j 0x295c18
+patch=1,EE,00081C98,word,00052840   // sll a1,a1,1
+// Ambient sounds (FUN_00241080) play after a random number of updates (+0x24): double it.
+patch=1,EE,0024135C,word,0C02074A   // jal 0x81d28
+patch=1,EE,00081D28,word,96020080   // lhu v0,0x80(s0)
+patch=1,EE,00081D2C,word,00431021   // addu v0,v0,v1
+patch=1,EE,00081D30,word,03E00008   // jr ra
+patch=1,EE,00081D34,word,00021040   // sll v0,v0,1
+
+// The victory screen's update (FUN_00381e00) passes a timestep of 1 to everything it updates (the results window, the
+// characters' win poses, effects): pass 0.5.
+patch=1,EE,00381E40,word,3C023F00   // lui v0,0x3f00
+patch=1,EE,00381E50,word,3C023F00   // lui v0,0x3f00
+patch=1,EE,00381E60,word,3C023F00   // lui v0,0x3f00
+patch=1,EE,00381E70,word,3C023F00   // lui v0,0x3f00
+patch=1,EE,00381E80,word,3C023F00   // lui v0,0x3f00
+patch=1,EE,00381EA4,word,3C023F00   // lui v0,0x3f00
+patch=1,EE,00381ED4,word,3C023F00   // lui v0,0x3f00
+patch=1,EE,00381EE4,word,3C023F00   // lui v0,0x3f00
+
+// The battle's pause (state update FUN_00364c70) blends the "Pause" text's color back and forth by a step (1/15) times a
+// timestep of 1 per update (FUN_00366570): pass 0.5.
+patch=1,EE,00364CB4,word,3C023F00   // lui v0,0x3f00
+
+// Menu cursors (FUN_00365040) bob by advancing an angle 15 degrees per update: 7.5.
+patch=1,EE,0036512C,word,3C0340F0   // lui v1,0x40f0
+
+// The pad's key repeat (FUN_00152aa0) counts how long buttons are held in updates: on alternate updates (0x815E4 and 0x815E5
+// are the toggles of the two pads) only report new presses and don't count.
+patch=1,EE,00152AA0,word,08020660   // j 0x81980
+patch=1,EE,00152AA4,word,00000000   // nop
+patch=1,EE,00081980,word,3C010008   // lui at,8
+patch=1,EE,00081984,word,00044982   // srl t1,a0,6
+patch=1,EE,00081988,word,31290001   // andi t1,t1,1
+patch=1,EE,0008198C,word,01214821   // addu t1,t1,at
+patch=1,EE,00081990,word,912A15E4   // lbu t2,0x15E4(t1)
+patch=1,EE,00081994,word,394A0001   // xori t2,t2,1
+patch=1,EE,00081998,word,11400010   // beqz t2,0x819dc
+patch=1,EE,0008199C,word,A12A15E4   // sb t2,0x15E4(t1)
+patch=1,EE,000819A0,word,8C880110   // lw t0,0x110(a0)
+patch=1,EE,000819A4,word,AC880118   // sw t0,0x118(a0)
+patch=1,EE,000819A8,word,AC88011C   // sw t0,0x11c(a0)
+patch=1,EE,000819AC,word,00004821   // move t1,zero
+patch=1,EE,000819B0,word,248A0128   // addiu t2,a0,0x128
+patch=1,EE,000819B4,word,01285806   // srlv t3,t0,t1
+patch=1,EE,000819B8,word,316B0001   // andi t3,t3,1
+patch=1,EE,000819BC,word,11600002   // beqz t3,0x819c8
+patch=1,EE,000819C0,word,25290001   // addiu t1,t1,1
+patch=1,EE,000819C4,word,AD400000   // sw zero,0(t2)
+patch=1,EE,000819C8,word,292B0010   // slti t3,t1,0x10
+patch=1,EE,000819CC,word,1560FFF9   // bnez t3,0x819b4
+patch=1,EE,000819D0,word,254A0004   // addiu t2,t2,4
+patch=1,EE,000819D4,word,03E00008   // jr ra
+patch=1,EE,000819D8,word,00000000   // nop
+patch=1,EE,000819DC,word,0000582D   // dmove t3,zero
+patch=1,EE,000819E0,word,08054AAA   // j 0x152aa8
+patch=1,EE,000819E4,word,0000502D   // dmove t2,zero
+
+// 2D sprite animations (FUN_001efbe0, run every update by FUN_001ee060) advance 33.3 ms per update: 16.7.
+patch=1,EE,001EFE44,word,3C024185   // lui v0,0x4185
+
+// Menu tweens (FUN_00358100, e.g. windows fading in) count down by a step per update: half of it.
+patch=1,EE,00358128,word,08020684   // j 0x81a10
+patch=1,EE,0035812C,word,C6000048   // lwc1 f0,0x48(s0)
+patch=1,EE,00081A10,word,3C013F00   // lui at,0x3f00
+patch=1,EE,00081A14,word,44811000   // mtc1 at,f2
+patch=1,EE,00081A18,word,00000000   // nop
+patch=1,EE,00081A1C,word,46020002   // mul.s f0,f0,f2
+patch=1,EE,00081A20,word,080D604C   // j 0x358130
+patch=1,EE,00081A24,word,46000801   // sub.s f0,f1,f0
+
+// The chapter title (FUN_0021ed50, a coroutine) waits and steps its animation once per update: double its waits (30, 45 and
+// 30 updates), and halve the line's growth (0.025), the text's fade in (alpha 4) and fade out (1/n, so 2/n).
+patch=1,EE,0021EDF8,word,2E02003C   // sltiu v0,s0,0x3c
+patch=1,EE,0021EE18,word,3C023C4C   // lui v0,0x3c4c // 0.0125
+patch=1,EE,0021EE98,word,26100002   // addiu s0,s0,2
+patch=1,EE,0021EF40,word,2E02005A   // sltiu v0,s0,0x5a
+patch=1,EE,0021EF6C,word,3C024000   // lui v0,0x4000
+patch=1,EE,0021EFEC,word,2E02003C   // sltiu v0,s0,0x3c
+
+// The field's update (FUN_00167600) shows the area's name after entering it while a counter (+0x35) counts updates: it's
+// shown from 4 and hidden at 154. The counter is a byte, so count on alternate updates (0x815E6 is the toggle).
+patch=1,EE,001679A4,word,08020430   // j 0x810c0
+patch=1,EE,001679A8,word,00000000   // nop
+patch=1,EE,000810C0,word,3C030008   // lui v1,8
+patch=1,EE,000810C4,word,906115E6   // lbu at,0x15E6(v1)
+patch=1,EE,000810C8,word,38210001   // xori at,at,1
+patch=1,EE,000810CC,word,10200002   // beqz at,0x810d8
+patch=1,EE,000810D0,word,A06115E6   // sb at,0x15E6(v1)
+patch=1,EE,000810D4,word,24420001   // addiu v0,v0,1
+patch=1,EE,000810D8,word,08059E6B   // j 0x1679ac
+patch=1,EE,000810DC,word,A2820035   // sb v0,0x35(s4)
+
+// Fades of 2D layers (e.g. the area name shown when entering an area) step their alpha once per update (FUN_00283cb0), over the
+// number of updates (+0xc) their fade in (FUN_00283c70) or fade out (FUN_00283c90) is started with: start them with 2n+1 (the
+// fade takes n+1 updates).
+patch=1,EE,00283C70,word,24030001   // li v1,1
+patch=1,EE,00283C74,word,08020764   // j 0x81d90
+patch=1,EE,00283C78,word,00003021   // move a2,zero
+patch=1,EE,00283C90,word,24030003   // li v1,3
+patch=1,EE,00283C94,word,08020764   // j 0x81d90
+patch=1,EE,00283C98,word,3C063F80   // lui a2,0x3f80
+patch=1,EE,00081D90,word,00052840   // sll a1,a1,1
+patch=1,EE,00081D94,word,24A50001   // addiu a1,a1,1
+patch=1,EE,00081D98,word,AC830008   // sw v1,8(a0)
+patch=1,EE,00081D9C,word,AC85000C   // sw a1,0xc(a0)
+patch=1,EE,00081DA0,word,8C830000   // lw v1,0(a0)
+patch=1,EE,00081DA4,word,03E00008   // jr ra
+patch=1,EE,00081DA8,word,AC66005C   // sw a2,0x5c(v1)
+
+// The sorcerer's ring's projectile (FUN_00229d20, called by the player's update FUN_001d1330) moves by its velocity (+0x100,
+// 0.375 per update), counts updates while charging (+4 bits 10-19), flying (+6 bits 4-15) and for its effects (+8, +9, +0xa),
+// and steps its effects with a timestep of 1 (f20, or a constant in the first two calls). Step the effects by 0.5, move by half
+// the velocity, and count on alternate updates (0x815C0 is the toggle, 0x815C1 is the decrement): on the others, return after
+// updating the charge effect, which spawns effects at counts 10 and 0.
+patch=1,EE,00229D70,word,0C020380   // jal 0x80e00 // was mtc1 v0,f20
+patch=1,EE,00229D88,word,4600A306   // mov.s f12,f20
+patch=1,EE,00229DAC,word,0C02038C   // jal 0x80e30
+patch=1,EE,00229DB0,word,00000000   // nop
+patch=1,EE,00229E08,word,4600A306   // mov.s f12,f20
+patch=1,EE,00229E18,word,0C020391   // jal 0x80e44
+patch=1,EE,00229E1C,word,00000000   // nop
+patch=1,EE,0022A004,word,0C020396   // jal 0x80e58
+patch=1,EE,0022A438,word,0C02039E   // jal 0x80e78
+patch=1,EE,0022A48C,word,0C0203A4   // jal 0x80e90
+patch=1,EE,00080E00,word,3C010008   // lui at,8
+patch=1,EE,00080E04,word,902815C0   // lbu t0,0x15C0(at)
+patch=1,EE,00080E08,word,39080001   // xori t0,t0,1
+patch=1,EE,00080E0C,word,A02815C0   // sb t0,0x15C0(at)
+patch=1,EE,00080E10,word,A02815C1   // sb t0,0x15C1(at)
+patch=1,EE,00080E14,word,3C023F00   // lui v0,0x3f00
+patch=1,EE,00080E18,word,03E00008   // jr ra
+patch=1,EE,00080E1C,word,4482A000   // mtc1 v0,f20
+// +8/+9
+patch=1,EE,00080E30,word,90830008   // lbu v1,8(a0)
+patch=1,EE,00080E34,word,3C010008   // lui at,8
+patch=1,EE,00080E38,word,902115C1   // lbu at,0x15C1(at)
+patch=1,EE,00080E3C,word,03E00008   // jr ra
+patch=1,EE,00080E40,word,00611823   // subu v1,v1,at
+// +0xa
+patch=1,EE,00080E44,word,9282000A   // lbu v0,0xa(s4)
+patch=1,EE,00080E48,word,3C010008   // lui at,8
+patch=1,EE,00080E4C,word,902115C1   // lbu at,0x15C1(at)
+patch=1,EE,00080E50,word,03E00008   // jr ra
+patch=1,EE,00080E54,word,00411023   // subu v0,v0,at
+// Charging (v0 is already decremented)
+patch=1,EE,00080E58,word,3C010008   // lui at,8
+patch=1,EE,00080E5C,word,902115C1   // lbu at,0x15C1(at)
+patch=1,EE,00080E60,word,14200003   // bnez at,0x80e70
+patch=1,EE,00080E64,word,00000000   // nop
+patch=1,EE,00080E68,word,0808A8E8   // j 0x22a3a0 // return -1
+patch=1,EE,00080E6C,word,00000000   // nop
+patch=1,EE,00080E70,word,03E00008   // jr ra
+patch=1,EE,00080E74,word,8E850004   // lw a1,4(s4)
+// Flying (v1 is already decremented)
+patch=1,EE,00080E78,word,3C010008   // lui at,8
+patch=1,EE,00080E7C,word,902115C1   // lbu at,0x15C1(at)
+patch=1,EE,00080E80,word,24630001   // addiu v1,v1,1
+patch=1,EE,00080E84,word,00611823   // subu v1,v1,at
+patch=1,EE,00080E88,word,03E00008   // jr ra
+patch=1,EE,00080E8C,word,30630FFF   // andi v1,v1,0xfff
+// Velocity
+patch=1,EE,00080E90,word,D8420000   // lqc2 vf2,0(v0)
+patch=1,EE,00080E94,word,4401A000   // mfc1 at,f20
+patch=1,EE,00080E98,word,48A12000   // qmtc2 at,vf4
+patch=1,EE,00080E9C,word,03E00008   // jr ra
+patch=1,EE,00080EA0,word,4BC41098   // vmulx.xyz vf2,vf2,vf4x
+
+// Menus (FUN_0021f160, a coroutine) cover the screen with an opaque background, but the field is still drawn under them
+// every frame: that took over a field's time on the EE and made PCSX2's GS thread fall behind (thousands of draws). The
+// menu's loop runs before the field each frame: set 0x811F0 before it draws and clear it when the loop ends, and skip the
+// field's draw (FUN_001eaa70) while it's set.
+patch=1,EE,001EAA7C,word,08020440   // j 0x81100
+patch=1,EE,001EAA80,word,00000000   // nop
+patch=1,EE,00081100,word,90830028   // lbu v1,0x28(a0)
+patch=1,EE,00081104,word,3C010008   // lui at,8
+patch=1,EE,00081108,word,902111F0   // lbu at,0x11F0(at)
+patch=1,EE,0008110C,word,0001180B   // movn v1,zero,at
+patch=1,EE,00081110,word,10600003   // beqz v1,0x81120
+patch=1,EE,00081114,word,0080802D   // dmove s0,a0
+patch=1,EE,00081118,word,0807AAA4   // j 0x1eaa90
+patch=1,EE,0008111C,word,00000000   // nop
+patch=1,EE,00081120,word,0807AAA2   // j 0x1eaa88
+patch=1,EE,00081124,word,00000000   // nop
+patch=1,EE,0021F3F8,word,0802044C   // j 0x81130
+patch=1,EE,0021F3FC,word,00000000   // nop
+patch=1,EE,00081130,word,24190001   // li t9,1
+patch=1,EE,00081134,word,3C010008   // lui at,8
+patch=1,EE,00081138,word,A03911F0   // sb t9,0x11F0(at)
+patch=1,EE,0008113C,word,8E990000   // lw t9,0(s4)
+patch=1,EE,00081140,word,08087D00   // j 0x21f400
+patch=1,EE,00081144,word,8F390038   // lw t9,0x38(t9)
+patch=1,EE,0021F42C,word,08020454   // j 0x81150
+patch=1,EE,0021F430,word,00000000   // nop
+patch=1,EE,00081150,word,3C010008   // lui at,8
+patch=1,EE,00081154,word,A02011F0   // sb zero,0x11F0(at)
+patch=1,EE,00081158,word,8E590000   // lw t9,0(s2)
+patch=1,EE,0008115C,word,08087D0D   // j 0x21f434
+patch=1,EE,00081160,word,8F39002C   // lw t9,0x2c(t9)
+
+// Likewise in battles: the battle's loop (FUN_00336080) draws the battle under the menu's submenus (artes, items...), whose
+// background is opaque once the battle menu (+0x54 of the battle's main state, whose vtable is 0x3da0e0) has opened one (+0x74),
+// while the command menu shows the battle. Skip the draw then, except under the target selection of an arte or item
+// (vtable 0x3d7900 = 0x3da0e0 ^ 0xd9e0), which only draws a cursor and a name over the battle.
+patch=1,EE,00336234,word,0C02045C   // jal 0x81170 // was jalr t9
+patch=1,EE,00081170,word,8E080014   // lw t0,0x14(s0)
+patch=1,EE,00081174,word,3C09003D   // lui t1,0x3d
+patch=1,EE,00081178,word,3529A0E0   // ori t1,t1,0xa0e0
+patch=1,EE,0008117C,word,8D0A0000   // lw t2,0(t0)
+patch=1,EE,00081180,word,15490009   // bne t2,t1,0x811a8
+patch=1,EE,00081184,word,8D080054   // lw t0,0x54(t0)
+patch=1,EE,00081188,word,11000007   // beqz t0,0x811a8
+patch=1,EE,0008118C,word,3929D9E0   // xori t1,t1,0xd9e0
+patch=1,EE,00081190,word,8D080074   // lw t0,0x74(t0)
+patch=1,EE,00081194,word,11000004   // beqz t0,0x811a8
+patch=1,EE,00081198,word,00000000   // nop
+patch=1,EE,0008119C,word,8D0A0000   // lw t2,0(t0)
+patch=1,EE,000811A0,word,01495026   // xor t2,t2,t1
+patch=1,EE,000811A4,word,03EAC80B   // movn t9,ra,t2
+patch=1,EE,000811A8,word,03200008   // jr t9
+patch=1,EE,000811AC,word,00000000   // nop
+
+// The play time and the time since boot (0x4a7e04, 0x4a7e08; FUN_001f96c0) tick a second every 30 updates (the update counter
+// at gp-0x7a6c), which is half a second. Count vsyncs instead in 0x813C0, which FUN_001392d0 (sceGsSyncV, which the frame waits
+// on) increments, and tick every 60 of them.
+patch=1,EE,001392E0,word,080204F1   // j 0x813c4 // was sb v0,-0x7b74(gp)
+patch=1,EE,000813C4,word,A382848C   // sb v0,-0x7b74(gp)
+patch=1,EE,000813C8,word,3C010008   // lui at,8
+patch=1,EE,000813CC,word,8C2313C0   // lw v1,0x13c0(at)
+patch=1,EE,000813D0,word,24630001   // addiu v1,v1,1
+patch=1,EE,000813D4,word,0804E4B9   // j 0x1392e4
+patch=1,EE,000813D8,word,AC2313C0   // sw v1,0x13c0(at)
+patch=1,EE,001F96CC,word,0C0204F7   // jal 0x813dc // was jal 0x1516a0
+patch=1,EE,000813DC,word,3C020008   // lui v0,8
+patch=1,EE,000813E0,word,03E00008   // jr ra
+patch=1,EE,000813E4,word,8C4213C0   // lw v0,0x13c0(v0)
+patch=1,EE,001F96E0,word,2C61003C   // sltiu at,v1,0x3c
+
+// The logos (FUN_00204240, a coroutine) fade in and out by 0.04 per update and stay for 90 updates: 0.02 and 180.
+patch=1,EE,0020433C,word,3C033CA3   // lui v1,0x3ca3
+patch=1,EE,00204548,word,3C033CA3   // lui v1,0x3ca3
+patch=1,EE,002043F4,word,2E0200B4   // sltiu v0,s0,0xb4
+
+// The title screen (FUN_002055b0, a coroutine) fades in its logo by 0.05 per update, then pulses it by advancing an angle
+// pi/32 per update, and fades it out by 0.04 (FUN_00204ed0)...
+patch=1,EE,00204F10,word,3C023CCC   // lui v0,0x3ccc // 0.025
+patch=1,EE,00204F7C,word,3C023D49   // lui v0,0x3d49 // pi/64
+patch=1,EE,002050C0,word,3C023CA3   // lui v0,0x3ca3 // 0.02
+// ...waits 25 updates for the screen to fade in (FUN_002054d0), plays the opening again after 900 updates without input, waits
+// 10 updates after Start is pressed and 11 more before removing the fade, and 20 before leaving for the opening.
+patch=1,EE,00205588,word,2E020032   // sltiu v0,s0,0x32
+patch=1,EE,00205804,word,2E81070A   // sltiu at,s4,0x70a
+patch=1,EE,00205950,word,24020014   // li v0,0x14
+patch=1,EE,00205A20,word,2E810020   // sltiu at,s4,0x20
+patch=1,EE,00205D70,word,2E020028   // sltiu v0,s0,0x28

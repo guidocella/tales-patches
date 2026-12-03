@@ -205,7 +205,7 @@ patch=1,EE,00081740,word,7BB00000   // lq s0,0(sp)
 patch=1,EE,00081744,word,03E00008   // jr ra
 patch=1,EE,00081748,word,27BD0020   // addiu sp,sp,0x20
 
-[Run speed 2x]
+[Field speed 2x]
 // The field's player control (FUN_001cda50) moves the player by the stick times 0.25 each update.
 patch=1,EE,001CDAB8,word,3C033F00   // lui v1,0x3f00 (0.25 * 2)
 // The world map's walking (FUN_00209d10) moves the player by the stick times the speed (+0x58) when running: also multiply it
@@ -218,7 +218,7 @@ patch=1,EE,0008100C,word,00000000
 patch=1,EE,00081010,word,03E00008   // jr ra
 patch=1,EE,00081014,word,4601AD42   // mul.s f21,f21,f1
 
-[Run speed 3x]
+[Field speed 3x]
 patch=1,EE,001CDAB8,word,3C033F40   // lui v1,0x3f40 (0.25 * 3)
 patch=1,EE,0020A1AC,word,0C020400   // jal 0x81000
 patch=1,EE,00081000,word,24100001   // li s0,1
@@ -228,7 +228,7 @@ patch=1,EE,0008100C,word,00000000
 patch=1,EE,00081010,word,03E00008   // jr ra
 patch=1,EE,00081014,word,4601AD42   // mul.s f21,f21,f1
 
-[Run speed 4x]
+[Field speed 4x]
 patch=1,EE,001CDAB8,word,3C033F80   // lui v1,0x3f80 (0.25 * 4)
 patch=1,EE,0020A1AC,word,0C020400   // jal 0x81000
 patch=1,EE,00081000,word,24100001   // li s0,1
@@ -238,7 +238,7 @@ patch=1,EE,0008100C,word,00000000
 patch=1,EE,00081010,word,03E00008   // jr ra
 patch=1,EE,00081014,word,4601AD42   // mul.s f21,f21,f1
 
-[Run speed 5x]
+[Field speed 5x]
 patch=1,EE,001CDAB8,word,3C033FA0   // lui v1,0x3fa0 (0.25 * 5)
 patch=1,EE,0020A1AC,word,0C020400   // jal 0x81000
 patch=1,EE,00081000,word,24100001   // li s0,1

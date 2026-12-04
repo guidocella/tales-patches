@@ -95,6 +95,46 @@ patch=1,EE,001BB20C,short,0000003E
 [Battle BGM = DONA NOBIS PACEM]
 patch=1,EE,001BB20C,short,00000040
 
+// Source: https://github.com/ucuckic/tales_patches
+
+[Unlock all difficulties]
+patch=1,EE,0016714C,word,00000000
+patch=1,EE,001671B8,word,00000000
+patch=1,EE,001671E4,word,00000000
+patch=1,EE,00167210,word,00000000
+
+[No spell queue]
+patch=1,EE,D02D1688,extended,00000059 //cond
+patch=1,EE,202D1688,extended,00000000
+
+[Buffer input while the camera zoom on spellcasters]
+//disable timestops
+
+//spell/action specific stops
+//default value 0x34, unknown what all actions affected
+//known: overlimit - hiougi - spells
+patch=1,EE,D02CA1F4,extended,00000199 //cond
+patch=1,EE,202CA1F4,extended,00000000
+
+//enchant
+patch=1,EE,D02CB3A0,extended,00000199 //cond
+patch=1,EE,202CB3A0,extended,00000000
+
+//reimplement timestop for hiougi specifically
+
+//jmp
+patch=1,EE,E0020118,extended,002CF5A8 //cond jumpmulti
+patch=1,EE,202CF59C,extended,08020402
+patch=1,EE,202CF5A0,extended,00000000
+
+//code
+patch=0,EE,20081008,extended,24050034
+patch=0,EE,2008100C,extended,A2650199
+
+patch=0,EE,20081014,extended,24050004
+patch=0,EE,20081018,extended,00641824
+patch=0,EE,2008101C,extended,080B3D69
+
 // Re-fight bosses. Each cheat sets the encounter group, the stage and the
 // boss's BGM.
 [01 Buel]
@@ -192,7 +232,6 @@ patch=1,EE,0011DBF8,word,24020012
 patch=1,EE,0011DBFC,word,24030027
 patch=1,EE,001BB20C,short,00000045
 
-// Source: https://github.com/ucuckic/tales_patches
 [4 more arte slots, show max HP and spirit blaster]
 description=L3 changes the arte page in the menu, and holding 🔺 lets you use the new arte slots in battle. The in-battle menu is moved to Start.
 patch=0,EE,0016714C,word,00000000

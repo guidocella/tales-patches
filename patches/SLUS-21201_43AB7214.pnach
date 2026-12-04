@@ -295,8 +295,6 @@ patch=1,EE,0009197C,word,3C033B80
 
 [60 FPS]
 description=Set the EE cycle rate to 180% and enable thread pinning.
-// Built from 60fps.src by mkpnach.py (which assembles it with PCSX2's assembler, where bare numbers are hex; PCSX2 must
-// be running).
 // The game updates once every 2 vsyncs: FUN_00139310 waits for another vsync when the vsync count's parity (gp-0x7b74)
 // isn't the one it waits for (gp-0x7b70). Don't, so everything runs at 60 FPS, and halve what advances per update below.
 patch=1,EE,001393FC,word,00000000   // nop // was bne v1,v0,0x139448
@@ -465,7 +463,7 @@ patch=1,EE,00081868,word,10400007   // beqz v0,0x81888
 patch=1,EE,0008186C,word,00001821   // move v1,zero
 patch=1,EE,00081870,word,ACA76AD0   // sw a3,0x6ad0(a1)
 patch=1,EE,00081874,word,AC2615EC   // sw a2,0x15EC(at)
-patch=1,EE,00081878,word,24020001   // li v0,1
+patch=1,EE,00081878,word,34020001   // li v0,1
 patch=1,EE,0008187C,word,A02215F7   // sb v0,0x15F7(at)
 patch=1,EE,00081880,word,AC2015F0   // sw zero,0x15F0(at)
 patch=1,EE,00081884,word,3C033F80   // lui v1,0x3f80
@@ -504,7 +502,7 @@ patch=1,EE,00081A70,word,9201003A   // lbu at,0x3a(s0)
 patch=1,EE,00081A74,word,30210038   // andi at,at,0x38
 patch=1,EE,00081A78,word,14200004   // bnez at,0x81a8c
 patch=1,EE,00081A7C,word,3C010008   // lui at,8
-patch=1,EE,00081A80,word,24020001   // li v0,1
+patch=1,EE,00081A80,word,34020001   // li v0,1
 patch=1,EE,00081A84,word,080A020D   // j 0x280834
 patch=1,EE,00081A88,word,A02215E0   // sb v0,0x15E0(at)
 patch=1,EE,00081A8C,word,080A0425   // j 0x281094
@@ -685,7 +683,7 @@ patch=1,EE,000810AC,word,34844000   // ori a0,a0,0x4000
 
 // The event script command that closes it (FUN_001dcb10, a coroutine) waits 5 updates for the fade out, then destroys it:
 // wait 10 (s1 counts them).
-patch=1,EE,001DCB64,word,2411000A   // li s1,0xa
+patch=1,EE,001DCB64,word,3411000A   // li s1,0xa
 patch=1,EE,001DCB68,word,0C0548C7   // jal 0x15231c
 patch=1,EE,001DCB6C,word,2631FFFF   // addiu s1,s1,-1
 patch=1,EE,001DCB70,word,1620FFFD   // bnez s1,0x1dcb68
@@ -742,7 +740,7 @@ patch=1,EE,000800B4,word,C4210018   // lwc1 f1,0x18(at)
 patch=1,EE,000800B8,word,46010000   // add.s f0,f0,f1
 patch=1,EE,000800BC,word,46020002   // mul.s f0,f0,f2
 patch=1,EE,000800C0,word,E4200028   // swc1 f0,0x28(at)
-patch=1,EE,000800C4,word,24090001   // li t1,1
+patch=1,EE,000800C4,word,34090001   // li t1,1
 patch=1,EE,000800C8,word,A029003A   // sb t1,0x3A(at)
 patch=1,EE,000800CC,word,AC24003C   // sw a0,0x3C(at)
 patch=1,EE,000800D0,word,0C020070   // jal 0x801c0
@@ -792,7 +790,7 @@ patch=1,EE,00080198,word,15040007   // bne t0,a0,0x801b8
 patch=1,EE,0008019C,word,00000000   // nop
 patch=1,EE,000801A0,word,78A80000   // lq t0,0(a1)
 patch=1,EE,000801A4,word,7C280010   // sq t0,0x10(at)
-patch=1,EE,000801A8,word,24080001   // li t0,1
+patch=1,EE,000801A8,word,34080001   // li t0,1
 patch=1,EE,000801AC,word,A0280038   // sb t0,0x38(at)
 patch=1,EE,000801B0,word,2E080001   // sltiu t0,s0,1
 patch=1,EE,000801B4,word,A0280039   // sb t0,0x39(at)
@@ -820,9 +818,9 @@ patch=1,EE,00080204,word,27BD0020   // addiu sp,sp,0x20
 
 // Pushing and pulling blocks (FUN_001ce400) moves the player and the block with motion interpolators over 16 updates (+0x4c
 // counts them down) and then snaps them to the grid: count 32, or they snap back halfway...
-patch=1,EE,001CECCC,word,24030020   // li v1,0x20
+patch=1,EE,001CECCC,word,34030020   // li v1,0x20
 // ...and the animation is switched 2 updates in (+0x4c is 14): 4 (28).
-patch=1,EE,001CE80C,word,2402001C   // li v0,0x1c
+patch=1,EE,001CE80C,word,3402001C   // li v0,0x1c
 
 // The world map (FUN_00168f00, a coroutine) steps its logic (FUN_0020cf20) once per update without a timestep. Its effects,
 // map animation, motion interpolators (the camera) and 2D layers use the timesteps already halved above; set 0x815F9 while
@@ -831,7 +829,7 @@ patch=1,EE,00168FB8,word,0C0206D8   // jal 0x81b60
 patch=1,EE,00081B60,word,27BDFFF0   // addiu sp,sp,-0x10
 patch=1,EE,00081B64,word,FFBF0000   // sd ra,0(sp)
 patch=1,EE,00081B68,word,3C010008   // lui at,8
-patch=1,EE,00081B6C,word,24020001   // li v0,1
+patch=1,EE,00081B6C,word,34020001   // li v0,1
 patch=1,EE,00081B70,word,0C0833C8   // jal 0x20cf20
 patch=1,EE,00081B74,word,A02215F9   // sb v0,0x15F9(at)
 patch=1,EE,00081B78,word,3C010008   // lui at,8
@@ -856,7 +854,7 @@ patch=1,EE,00081CF8,word,00000000   // nop
 // (13) count updates in many places (e.g. the warps in FUN_0020ba00): run them on alternate updates (0x815E2 is the toggle).
 // The menu and the choice window already run at 60 FPS in the field.
 patch=1,EE,0020D188,word,0C020753   // jal 0x81d4c
-patch=1,EE,00081D4C,word,24022180   // li v0,0x2180
+patch=1,EE,00081D4C,word,34022180   // li v0,0x2180
 patch=1,EE,00081D50,word,00A21006   // srlv v0,v0,a1
 patch=1,EE,00081D54,word,30420001   // andi v0,v0,1
 patch=1,EE,00081D58,word,14400007   // bnez v0,0x81d78
@@ -1045,10 +1043,10 @@ patch=1,EE,000810DC,word,A2820035   // sb v0,0x35(s4)
 // Fades of 2D layers (e.g. the area name shown when entering an area) step their alpha once per update (FUN_00283cb0), over the
 // number of updates (+0xc) their fade in (FUN_00283c70) or fade out (FUN_00283c90) is started with: start them with 2n+1 (the
 // fade takes n+1 updates).
-patch=1,EE,00283C70,word,24030001   // li v1,1
+patch=1,EE,00283C70,word,34030001   // li v1,1
 patch=1,EE,00283C74,word,08020764   // j 0x81d90
 patch=1,EE,00283C78,word,00003021   // move a2,zero
-patch=1,EE,00283C90,word,24030003   // li v1,3
+patch=1,EE,00283C90,word,34030003   // li v1,3
 patch=1,EE,00283C94,word,08020764   // j 0x81d90
 patch=1,EE,00283C98,word,3C063F80   // lui a2,0x3f80
 patch=1,EE,00081D90,word,00052840   // sll a1,a1,1
@@ -1135,7 +1133,7 @@ patch=1,EE,00081120,word,0807AAA2   // j 0x1eaa88
 patch=1,EE,00081124,word,00000000   // nop
 patch=1,EE,0021F3F8,word,0802044C   // j 0x81130
 patch=1,EE,0021F3FC,word,00000000   // nop
-patch=1,EE,00081130,word,24190001   // li t9,1
+patch=1,EE,00081130,word,34190001   // li t9,1
 patch=1,EE,00081134,word,3C010008   // lui at,8
 patch=1,EE,00081138,word,A03911F0   // sb t9,0x11F0(at)
 patch=1,EE,0008113C,word,8E990000   // lw t9,0(s4)
@@ -1201,6 +1199,6 @@ patch=1,EE,002050C0,word,3C023CA3   // lui v0,0x3ca3 // 0.02
 // 10 updates after Start is pressed and 11 more before removing the fade, and 20 before leaving for the opening.
 patch=1,EE,00205588,word,2E020032   // sltiu v0,s0,0x32
 patch=1,EE,00205804,word,2E81070A   // sltiu at,s4,0x70a
-patch=1,EE,00205950,word,24020014   // li v0,0x14
+patch=1,EE,00205950,word,34020014   // li v0,0x14
 patch=1,EE,00205A20,word,2E810020   // sltiu at,s4,0x20
 patch=1,EE,00205D70,word,2E020028   // sltiu v0,s0,0x28

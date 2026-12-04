@@ -26,7 +26,7 @@ patch=1,EE,200F0324,extended,A06200D7
 patch=1,EE,200F0330,extended,16A3FFFA
 patch=1,EE,200F0334,extended,2463FFF6
 
-[Unlock all skits]
+[All skits]
 patch=1,EE,200F0378,extended,3C03001C
 patch=1,EE,200F037C,extended,2478004E
 patch=1,EE,200F0380,extended,3402FFFF

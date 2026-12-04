@@ -14,7 +14,12 @@ Lists the numbers of the encounter groups and stages of every boss fight in the 
 
 ## Destiny 2 PS2, original release
 
-`SLPS-25172_A86BA5E4.pnach` includes miscellaneous cheats, ucuckic's cheat for 4 extra arte slots, and cheats to re-fight every boss.
+`SLPS-25172_A86BA5E4.pnach` includes cheats for:
+
+- 18 arte slots. The L2/R2 shortcuts move to right stick up/down and are kept per character instead of per controlled position. 2 more pages of slots are used while holding L2 or R2. L2/R2 + direction doesn't require pressing ×. Press L2 or R2 in the arte menu to switch page. If you rebind the shortcuts in the battle settings, those buttons activate the new pages instead.
+- Disable the spell queue.
+- Cheats to re-fight every boss.
+- Miscellaneous cheats.
 
 `patches/SLPS-25172_A86BA5E4.pnach` is a widescreen patch that doesn't stretch 2D fields or the UI. Put it in `%USERPROFILE%\Documents\PCSX2\patches` (Windows) or `~/.config/PCSX2/patches` (Linux). Set Graphics → FMV Aspect Ratio Override → Standard (4:3) in PCSX2 to not stretch FMVs.
 

@@ -27,7 +27,8 @@ patch=1,EE,202D46A4,extended,10000002
 
 // Original cheats
 
-[Don't consume TP in battle]
+[No TP consumption]
+description=TP never decreases in battle
 patch=1,EE,2034F9B4,extended,0000282D
 
 [No damage to the party]

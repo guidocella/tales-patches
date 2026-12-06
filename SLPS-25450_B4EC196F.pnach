@@ -100,7 +100,7 @@ patch=1,EE,20145D10,extended,1000000A
 
 // Original cheats
 
-[Double arte slots]
+[Extra arte slots]
 description=L3 in the arte menu swaps to a second page of arte slots. Hold the button left unbound in the battle key settings (L2 by default) in battle to use it: that button + direction uses that arte, + × a random one.
 patch=1,EE,000FE000,word,27BDFFC0
 patch=1,EE,000FE004,word,FFBF0000

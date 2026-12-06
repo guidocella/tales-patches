@@ -249,7 +249,7 @@ patch=1,EE,0008100C,word,00000000
 patch=1,EE,00081010,word,03E00008   // jr ra
 patch=1,EE,00081014,word,4601AD42   // mul.s f21,f21,f1
 
-[24 arte slots]
+[Extra arte slots]
 description=Arte menu: left/right for pages 2-4 (L2, R2, L2+R2). Shortcuts are on the right stick.
 // Each character has a 0x54-byte struct at 0x4A7E4C + id * 0x54 (id 1-8; pointed to by the objects at 0x4E8C00[id]).
 // +0x36..+0x40 are six u16 slots, (arte owner id << 8) | (arte index + 1), 0 = empty:

@@ -1,6 +1,6 @@
 gametitle=Tales of Destiny: Director's Cut
 
-[32 arte slots]
+[Extra arte slots]
 description=Widescreen only. 4 shortcuts on the right stick instead of L2/R2, and 3 more pages of slots used while holding L2, R2 or both (a direction alone uses its arte). Left/right in the arte menu change the page
 patch=1,EE,000F6000,word,308200FF
 patch=1,EE,000F6004,word,2442FFFF

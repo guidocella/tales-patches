@@ -702,7 +702,7 @@ patch=1,EE,001DCB88,word,00000000   // nop
 // the script, 0x80038 is set if it was set, 0x80039 if it's actor 0, whose position is also stored in the field's +0x150),
 // set it halfway between the two positions (0x80000, 0x80010; the halfway one is 0x80020) for the first frame, and to where
 // the script set it when the wait ends (0x8003A is set until then, 0x8003C is the actor).
-// (0x81DC0-0x81FFF was the boot loader's stack, so caves don't go there. 0x80310-0x80DFF belongs to the 24 arte slots cheat, also
+// (0x81DC0-0x81FFF was the boot loader's stack, so caves don't go there. 0x80310-0x80DFF belongs to the Extra arte slots cheat, also
 // variables and tables that its build.py writes outside its pnach lines, 0x80F00-0x80F44 to No damage, and
 // 0x80FB0-0x80FD7, 0x812B0-0x81373 and 0x81670-0x8174B to Arte canceller.)
 patch=1,EE,001D94B8,word,08020010   // j 0x80040

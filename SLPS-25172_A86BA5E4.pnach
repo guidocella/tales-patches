@@ -232,7 +232,7 @@ patch=1,EE,0011DBF8,word,24020012
 patch=1,EE,0011DBFC,word,24030027
 patch=1,EE,001BB20C,short,00000045
 
-[18 arte slots]
+[Extra arte slots]
 description=Shortcuts on right stick up/down, per character. 2 more pages of slots used while holding L2 or R2 (or the buttons the shortcuts are bound to), where a direction alone uses its arte. L2 and R2 switch page in the arte menu.
 patch=1,EE,000F0000,word,2C830008
 patch=1,EE,000F0004,word,14600003

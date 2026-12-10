@@ -77,6 +77,15 @@ See https://github.com/lifebottle/Tales-of-Phantasia-Full-Voice-Edition/releases
 - 24 arte slots using PPSSPP's extended controls. Navigate the menu pages with left and right, and use the new slots with right stick, L2, and R2. Slots on L2/R2 + direction don't require pressing ⨯.
 - Chain artes in any order
 
+## Keroro RPG
+
+Requires https://github.com/Sora3100/melonDS-mp
+
+`Keroro RPG.mch` includes cheats for
+
+- 24 arte slots using melonDS-mp's extended controls. Navigate the menu pages with left and right, and use the new slots with L2+A/B and R2+A/B. This also unlocks the second arte page from the start of the game.
+- Auto-advance dialogue.
+
 ## Phantasia Cross Edition
 
 `ULJS00293-TOPX.ini` includes cheats for

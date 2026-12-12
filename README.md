@@ -69,6 +69,18 @@ In Hidden Fortress and Fire Monument, there is a black rectangle at the top left
 
 See https://github.com/lifebottle/Tales-of-Phantasia-Full-Voice-Edition/releases for more cheats.
 
+## Hearts
+
+Requires https://github.com/Sora3100/melonDS-mp
+
+`Tales of Hearts.mch` includes cheats for
+
+- 60 FPS. Requires overclocking.
+- 28 arte slots using melonDS-mp's extended controls. Navigate the menu pages with left and right, and use the new slots with L2+B, R2+B, L2+R2+B, L2+right stick, R2+right stick and L2+R2+right stick. (Right stick alone is used for touch shortcuts in the co-op patch.)
+- Learn all artes.
+- Auto-advance dialogue.
+
+
 ## Tales of VS.
 
 `ULJS00209.ini` includes cheats for

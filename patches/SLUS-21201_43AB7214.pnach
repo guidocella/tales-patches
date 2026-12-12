@@ -704,7 +704,7 @@ patch=1,EE,001DCB88,word,00000000   // nop
 // the script set it when the wait ends (0x8003A is set until then, 0x8003C is the actor).
 // (0x81DC0-0x81FFF was the boot loader's stack, so caves don't go there. 0x80310-0x80DFF belongs to the Extra arte slots cheat, also
 // variables and tables that its build.py writes outside its pnach lines, 0x80F00-0x80F44 to No damage, and
-// 0x80FB0-0x80FD7, 0x812B0-0x81373 and 0x81670-0x8174B to Arte canceller.)
+// 0x80FB0-0x80FD7, 0x812B0-0x81373 and 0x81670-0x8174B to Chain artes in any order.)
 patch=1,EE,001D94B8,word,08020010   // j 0x80040
 patch=1,EE,001D94BC,word,00000000   // nop
 patch=1,EE,00080040,word,3C010008   // lui at,8

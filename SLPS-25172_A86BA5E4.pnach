@@ -77,8 +77,7 @@ patch=1,EE,202C9528,extended,3C0142C8
 patch=1,EE,D02C952C,extended,00000008
 patch=1,EE,202C952C,extended,44810000
 
-[Arte canceller]
-description=Allow chaining artes in any order.
+[Chain artes in any order]
 patch=1,EE,D02D4C5C,extended,0000000D
 patch=1,EE,202D4C5C,extended,00000000
 patch=1,EE,D02D4FA0,extended,00000024

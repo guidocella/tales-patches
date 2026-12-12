@@ -80,8 +80,7 @@ patch=1,EE,0037EB68,word,00000000   // was blezl v0 (HP <= 0: KO'd)
 patch=1,EE,0037EB88,word,24057FFF   // li a1,0x7fff (was lh a1,2(s1))
 patch=1,EE,0037EBB0,word,00000000   // was bnezl v0 (KO flag)
 
-[Arte canceller]
-description=Chain artes in any order
+[Chain artes in any order]
 // A battle actor's state machine (FUN_0036ce30) evaluates the decision trees its current animation lists (+0x10b8) in the
 // character's tree table ([+0x10a0]: u16 count, u16, then pointers). The player's arte requests (bit 12 + arte type: 特技
 // 0x1000, 奥義 0x2000; FUN_002a1360) are tested by tree nodes (op 7 tests the buffered requests +0xf4c), and an op 8 node

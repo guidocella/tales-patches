@@ -161,7 +161,7 @@ Patches for Tales of Xillia remastered:
 
 ## See also:
 
-https://github.com/Sora3100/Tales_of_Cheat_Tables - all cheats are compatible with the multiplayer patches here
+https://github.com/Sora3100/Tales_of_Cheat_Tables and https://github.com/Sora3100/Tales_of_Patches - all cheats are compatible with the multiplayer patches here
 
 ## AI disclosure
 

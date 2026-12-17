@@ -46,8 +46,15 @@ public class Plugin : BasePlugin
         if (projectiles.Value)
             Apply("projectile speed", new Patch[]
             {
-                // TO11Script.GetFramerate for gadget scripts: return 1.0 instead of 60 / FPS
-                new(0x82C0FF, "f30f10802c010000660f7ec0", "b80000803f0f1f8000000000"),
+                // Some effect scripts (Chase Bullet, homing shots, Muzét's spells...) move by
+                // speed * get_framerate() / get_fps(), counting the frame rate twice: half speed at 120 FPS.
+                // TO11Script.GetFPS: return 60 to effect (gadget, host 7) scripts, so only the scripts that
+                // ask for the FPS change. Rewritten in place with the host check first. Source: fps.asm.
+                new(0x82BEE0,
+                    "4883ec28803d8440fa02007513488d0d24c4da02e867aac2ffc6056f40fa0201488b0d11c4da02" +
+                    "83b9e0000000007505e83b35c0ff33d233c94883c428e90ee52900cccccccccccccccccccccccc",
+                    "837910077506b83c000000c34883ec28803d7840fa02007513488d0d18c4da02e85baac2ffc605" +
+                    "6340fa0201488b0d05c4da0283b9e0000000007505e82f35c0ff31d231c94883c428e902e52900"),
             });
 
         if (counter.Value)

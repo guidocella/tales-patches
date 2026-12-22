@@ -80,7 +80,6 @@ Requires https://github.com/Sora3100/melonDS-mp
 - Learn all artes.
 - Auto-advance dialogue.
 
-
 ## Tales of VS.
 
 `ULJS00209.ini` includes cheats for

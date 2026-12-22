@@ -61,7 +61,7 @@ In Hidden Fortress and Fire Monument, there is a black rectangle at the top left
 
 ## Phantasia Full Voice Edition
 
-`ULJS00079.ini` includes cheats for
+`ULJS00079.ini` includes cheats for:
 
 - 32 arte slots using PPSSPP's extended controls. Navigate the menu pages with left and right, and use the new slots with right stick, L2, R2, or L2+R2. Slots on L2/R2/L2+R2 + direction don't require pressing ⨯.
 - Uncrop the world map restoring the PS1 zoom level
@@ -73,7 +73,7 @@ See https://github.com/lifebottle/Tales-of-Phantasia-Full-Voice-Edition/releases
 
 Requires https://github.com/Sora3100/melonDS-mp
 
-`Tales of Hearts.mch` includes cheats for
+`Tales of Hearts.mch` includes cheats for:
 
 - 60 FPS. Requires overclocking.
 - 28 arte slots using melonDS-mp's extended controls. Navigate the menu pages with left and right, and use the new slots with L2+B, R2+B, L2+R2+B, L2+right stick, R2+right stick and L2+R2+right stick. (Right stick alone is used for touch shortcuts in the co-op patch.)
@@ -82,7 +82,7 @@ Requires https://github.com/Sora3100/melonDS-mp
 
 ## Tales of VS.
 
-`ULJS00209.ini` includes cheats for
+`ULJS00209.ini` includes cheats for:
 
 - 60 FPS
 - 24 arte slots using PPSSPP's extended controls. Navigate the menu pages with left and right, and use the new slots with right stick, L2, and R2. Slots on L2/R2 + direction don't require pressing ⨯.
@@ -92,14 +92,14 @@ Requires https://github.com/Sora3100/melonDS-mp
 
 Requires https://github.com/Sora3100/melonDS-mp
 
-`Keroro RPG.mch` includes cheats for
+`Keroro RPG.mch` includes cheats for:
 
 - 24 arte slots using melonDS-mp's extended controls. Navigate the menu pages with left and right, and use the new slots with L2+A/B and R2+A/B. This also unlocks the second arte page from the start of the game.
 - Auto-advance dialogue.
 
 ## Phantasia Cross Edition
 
-`ULJS00293-TOPX.ini` includes cheats for
+`ULJS00293-TOPX.ini` includes cheats for:
 
 - 32 arte slots using PPSSPP's extended controls. Navigate the menu pages with left and right, and use the new slots with right stick, L2, R2, or L2+R2. Slots on L2/R2/L2+R2 + direction don't require pressing ⨯.
 - Uncrop the world map restoring the PS1 zoom level
@@ -111,7 +111,7 @@ See https://github.com/lifebottle/Tales-of-Phantasia-X/releases for more cheats.
 
 ## Narikiri Dungeon X
 
-`ULJS00293-NDX.ini` includes cheats for
+`ULJS00293-NDX.ini` includes cheats for:
 
 - 60 FPS
 - 28 arte slots using PPSSPP's extended controls. Change page with left and right in the menu. Page 2 uses L2, page 3 uses right stick and L2 + right stick. This also unlocks the page with slots for the normal attack button since the start of the game.
@@ -121,7 +121,7 @@ See https://ritzcode.web.fc2.com/cwcpsp/topndx.txt for more cheats.
 
 ## Tales of the Heroes: Twin Brave
 
-`NPJH50501.ini` includes cheats for
+`NPJH50501.ini` includes cheats for:
 
 - 60 FPS
 - 3 more arte slots on L2+○/×/▲, using PPSSPP's extended controls. Press left/right in the arte menu to switch page.

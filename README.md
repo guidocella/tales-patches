@@ -69,6 +69,15 @@ In Hidden Fortress and Fire Monument, there is a black rectangle at the top left
 
 See https://github.com/lifebottle/Tales-of-Phantasia-Full-Voice-Edition/releases for more cheats.
 
+## Innocence
+
+Requires https://github.com/Sora3100/melonDS-mp
+
+`Tales of Innocence.mch` includes cheats for:
+
+- 60 FPS. Requires overclocking.
+- 24 arte slots using melonDS-mp's extended controls. Navigate the menu pages with left and right, and use the new slots with right stick, L2+B, L2+right stick, R2+B, R2+right stick. Slots on L2/R2 + direction don't require pressing B.
+
 ## Hearts
 
 Requires https://github.com/Sora3100/melonDS-mp

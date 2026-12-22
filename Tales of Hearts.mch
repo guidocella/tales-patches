@@ -790,7 +790,7 @@ D4000001 0FFFFFFF
 D6000000 0211DBDC
 D2000000 00000000
 
-CODE 1 Auto-advance text
+CODE 1 Auto-advance dialogue
 DESC Text boxes and skits advance by themselves 20 frames after the voice ends, or after the last character appears when there is no voice.
 CF000000 000F0000
 D3000000 00000000

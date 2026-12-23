@@ -69,6 +69,15 @@ In Hidden Fortress and Fire Monument, there is a black rectangle at the top left
 
 See https://github.com/lifebottle/Tales-of-Phantasia-Full-Voice-Edition/releases for more cheats.
 
+## Tempest
+
+Requires https://github.com/Sora3100/melonDS-mp
+
+`Tales of the Tempest.mch` includes cheats for:
+
+- 60 FPS. Requires overclocking.
+- 8 arte slots. Navigate the menu pages with left and right, and use the new slots with L+B and L+direction.
+
 ## Innocence
 
 Requires https://github.com/Sora3100/melonDS-mp

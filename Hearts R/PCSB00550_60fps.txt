@@ -99,6 +99,37 @@
 0:0x7B66C 48F2E001
 0:0x7B674 C4F2C801
 0:0x7B68E C3F68E40
+# Walking to a spot next to an object (FUN_81086cb0, FUN_81086d7c) and along
+# routes (FUN_8107d1ae) convert a speed per update with fps too: use 30
+0:0x87768 F3EE0E1A
+0:0x87858 F3EE0E1A
+0:0x7DC0E F3EE0E0A
+# Turning joints (CModelNodeCtrl, FUN_8105fada) and a screen fade
+# (FUN_810a752a) step by a fixed 1/30 s per update: use 1 / fps
+0:0x4E54C 01B52DED 010A00F0 05F8F0EE 400ABDEC 010A01BD 01B546F2 F860C8F2 28100068
+0:0x4E56C 00F5BE60 90ED000A F7EE000A 80EE800A 01BD
+0:0x5FF44 EEF702FB
+0:0x5FF48 00BF00BF 00BF00BF
+0:0x6A1B4 E4F7D4F9
+0:0x6A1B8 00BF00BF
+# The camera returns to its pitch after a collision (FUN_8107a8b0) by 2 degrees
+# per update: 1
+0:0x7B316 CBF68E40
+0:0x7B322 CBF68E40
+# The text of messages other than the events' (talking to people, FUN_8106d4ac
+# and others, and movie subtitles) appears by a character every few updates, and
+# automatic advance waits for 7.5 updates per character: text_step and auto_step
+# run them every other frame
+0:0x4E580 0949B3EE 0E1A0968 01F5BE62 92ED000A B4EE410A F1EE10FA 04D0D1F8 E815C907
+0:0x4E5A0 18BF7047 F4F765BE F8662881 0949B3EE 0E1A0968 01F5BE62 92ED000A B4EE410A
+0:0x4E5C0 F1EE10FA 04D0D1F8 E815C907 18BF7047 1FF072BB F8662881
+0:0x6BE96 E2F773FB
+0:0x6DD74 E0F704FC
+0:0x74704 D9F73CFF
+0:0x921F2 BCF7C5F9
+0:0x6DD7A E0F717FC
+# Automatic advance after a voice: 10 updates instead of 5
+0:0x74752 0A28
 
 ## Battle speed
 # Battle time scale (CProcBattle+0xcc) 0.5 instead of 1.0, at init and on reset

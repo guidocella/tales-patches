@@ -167,6 +167,9 @@
 0:0xD58DC 2BF7C0F9
 0:0xD12A2 2FF7DDFC
 0:0xD5A44 2BF70CF9
+# A fade of the stage of one battle type (+0x774 of CProcBattle, FUN_810d4c80)
+# drops by 0.15 per update: 0.075
+0:0xD593E C3F69950
 # Chase link (FUN_810fe58c) counts its timer (+0x2fe0, 6 s), elapsed time and
 # interval by 1/fps per update: use 0.5/fps
 0:0xFFC0E F6EE000A

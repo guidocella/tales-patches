@@ -189,7 +189,7 @@ In `Hearts R/`:
 
 `PCSE00429_60fps.txt` (US) / `PCSB00550_60fps.txt` (EU) / `PCSG00125_60fps.txt` (Japan) is a 60 FPS patch.
 
-`PCSG00125_120fps.txt` (Japan) is a 120 FPS patch. In Vita3K, set Settings → Advanced → VBlank Frequency to 120 Hz.
+`PCSE00429_120fps.txt` (US) / `PCSB00550_120fps.txt` (EU) / `PCSG00125_120fps.txt` (Japan) is a 120 FPS patch. In Vita3K, set Settings → Advanced → VBlank Frequency to 120 Hz.
 
 `PCSE00429_artes.txt` (US) / `PCSB00550_artes.txt` (EU) / `PCSG00125_artes.txt` (Japan) implements 36 arte slots on L2 and R2. Navigate the arte menu with left and right to access the new pages. This also unlocks the page with slots for the normal attack button since the start of the game.
 

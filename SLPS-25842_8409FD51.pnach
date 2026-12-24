@@ -1,5 +1,177 @@
 gametitle=Tales of Destiny: Director's Cut
 
+// Source: https://ritzcode.web.fc2.com/toddc.html
+
+[No random encounters]
+description=Press L1+R1 to start an encounter
+patch=1,EE,202C3F40,extended,00000000
+patch=1,EE,D02F9E9C,extended,0000000C
+patch=1,EE,202C3F40,extended,00FFFFFF
+
+[All skits]
+patch=1,EE,402C4208,extended,00260001
+patch=1,EE,002C30CD,extended,00000001
+
+[Secret Blast Calibers usable regardless of hit counter]
+patch=1,EE,D03EAB24,extended,00000009
+patch=1,EE,203EAB24,extended,14400001
+
+[Set enemy spells on Rutee]
+patch=1,EE,002C20E0,extended,000000BE
+patch=1,EE,002C20E1,extended,000000C0
+patch=1,EE,002C20E2,extended,000000C7
+patch=1,EE,002C20E3,extended,000000AD
+patch=1,EE,002C20E8,extended,00000002
+patch=1,EE,002C20E9,extended,000000C1
+patch=1,EE,002C20EC,extended,00000002
+patch=1,EE,002C20ED,extended,000000C9
+
+// Unknown source
+
+[4x walking speed]
+patch=1,EE,A00FC620,word,3C0F0030
+patch=1,EE,A00FC624,word,95EE9E9C
+patch=1,EE,A00FC628,word,3C0F0046
+patch=1,EE,A00FC630,word,240D4080
+patch=1,EE,A00FC634,word,A5ED2FF6
+patch=1,EE,A00FC638,word,31CD000C
+patch=1,EE,A00FC63C,word,39AD000C
+patch=1,EE,A00FC640,word,15A00003
+patch=1,EE,A00FC648,word,240D3F80
+patch=1,EE,A00FC64C,word,A5ED2FF6
+patch=1,EE,A00FC650,word,03E00008
+patch=1,EE,A00FC654,word,24C60020
+patch=1,EE,D01B77D0,extended,00000020
+patch=1,EE,201B77D0,extended,0C03F188
+
+[All artes aerial enabled]
+patch=1,EE,D03E0110,extended,00000008
+patch=1,EE,003E0110,extended,00000038
+patch=1,EE,D03E0128,extended,00000018
+patch=1,EE,003E0128,extended,00000038
+patch=1,EE,D03E0420,extended,00000008
+patch=1,EE,003E0420,extended,00000038
+patch=1,EE,D03E0450,extended,00000018
+patch=1,EE,003E0450,extended,00000038
+patch=1,EE,D03E0628,extended,00000008
+patch=1,EE,003E0628,extended,00000038
+
+[Ukemi and aerial backstep]
+patch=1,EE,A00FD7A0,word,822303EB
+patch=1,EE,A00FD7A4,word,8E330070
+patch=1,EE,A00FD7A8,word,96730000
+patch=1,EE,A00FD7AC,word,922E03FA
+patch=1,EE,A00FD7B0,word,39CD000A
+patch=1,EE,A00FD7B4,word,11A00018
+patch=1,EE,A00FD7BC,word,922E03EB
+patch=1,EE,A00FD7C0,word,39CD0001
+patch=1,EE,A00FD7C4,word,15A00007
+patch=1,EE,A00FD7CC,word,3A6F0048
+patch=1,EE,A00FD7D0,word,15E00011
+patch=1,EE,A00FD7D4,word,240E000A
+patch=1,EE,A00FD7D8,word,A22E03FA
+patch=1,EE,A00FD7DC,word,10000008
+patch=1,EE,A00FD7E4,word,39CD00FF
+patch=1,EE,A00FD7E8,word,15A0000B
+patch=1,EE,A00FD7F0,word,3A6F0044
+patch=1,EE,A00FD7F4,word,15E00008
+patch=1,EE,A00FD7F8,word,240E000A
+patch=1,EE,A00FD7FC,word,A22E03FA
+patch=1,EE,A00FD800,word,00006820
+patch=1,EE,A00FD804,word,AE2D0028
+patch=1,EE,A00FD808,word,9E2D0008
+patch=1,EE,A00FD80C,word,AE2D0048
+patch=1,EE,A00FD810,word,1000000F
+patch=1,EE,A00FD818,word,C6210008
+patch=1,EE,A00FD81C,word,C6200048
+patch=1,EE,A00FD820,word,8E2E0048
+patch=1,EE,A00FD824,word,11C0000A
+patch=1,EE,A00FD828,word,00000000
+patch=1,EE,A00FD82C,word,3C0EC060
+patch=1,EE,A00FD830,word,448E1000
+patch=1,EE,A00FD834,word,46020000
+patch=1,EE,A00FD838,word,46010036
+patch=1,EE,A00FD83C,word,45000004
+patch=1,EE,A00FD840,word,240E0010
+patch=1,EE,A00FD844,word,A62E03E0
+patch=1,EE,A00FD848,word,00007020
+patch=1,EE,A00FD84C,word,AE2E0048
+patch=1,EE,A00FD850,word,3A6F0040
+patch=1,EE,A00FD854,word,15E0000B
+patch=1,EE,A00FD85C,word,822E03FA
+patch=1,EE,A00FD860,word,39CE000B
+patch=1,EE,A00FD864,word,15C00007
+patch=1,EE,A00FD868,word,44800000
+patch=1,EE,A00FD86C,word,C6210008
+patch=1,EE,A00FD870,word,46010032
+patch=1,EE,A00FD874,word,45020002
+patch=1,EE,A00FD878,word,240E0003
+patch=1,EE,A00FD87C,word,00007020
+patch=1,EE,A00FD880,word,A22E03FA
+patch=1,EE,A00FD884,word,03E00008
+patch=1,EE,D03D721C,extended,000003EB
+patch=1,EE,203D721C,extended,0C03F5E8
+
+[Instant cast]
+patch=1,EE,D03E02E4,extended,00000020
+patch=1,EE,203E02E4,extended,A60001C0
+
+// Original cheats
+
+[No damage to the party]
+patch=1,EE,000F9F00,word,8E230068
+patch=1,EE,000F9F04,word,3C010010
+patch=1,EE,000F9F08,word,10600002
+patch=1,EE,000F9F0C,word,8C239FF8
+patch=1,EE,000F9F10,word,8C239FFC
+patch=1,EE,000F9F14,word,0003800B
+patch=1,EE,000F9F18,word,03E00008
+patch=1,EE,000F9F1C,word,00501023
+patch=1,EE,000F9F20,word,8E230068
+patch=1,EE,000F9F24,word,3C010010
+patch=1,EE,000F9F28,word,10600002
+patch=1,EE,000F9F2C,word,8C239FF8
+patch=1,EE,000F9F30,word,8C239FFC
+patch=1,EE,000F9F34,word,0003280B
+patch=1,EE,000F9F38,word,03E00008
+patch=1,EE,000F9F3C,word,00451023
+patch=1,EE,E0038870,extended,003E6F10
+patch=1,EE,E0020C0F,extended,003E6F12
+patch=1,EE,203E6F08,extended,0C03E7C0
+patch=1,EE,203E6F0C,extended,0220202D
+patch=1,EE,E003B10C,extended,003D7310
+patch=1,EE,E0020C0F,extended,003D7312
+patch=1,EE,203D7308,extended,0C03E7C8
+patch=1,EE,203D730C,extended,24A50002
+patch=1,EE,000F9FFC,word,00000001
+
+[No damage to enemies]
+patch=1,EE,000F9F00,word,8E230068
+patch=1,EE,000F9F04,word,3C010010
+patch=1,EE,000F9F08,word,10600002
+patch=1,EE,000F9F0C,word,8C239FF8
+patch=1,EE,000F9F10,word,8C239FFC
+patch=1,EE,000F9F14,word,0003800B
+patch=1,EE,000F9F18,word,03E00008
+patch=1,EE,000F9F1C,word,00501023
+patch=1,EE,000F9F20,word,8E230068
+patch=1,EE,000F9F24,word,3C010010
+patch=1,EE,000F9F28,word,10600002
+patch=1,EE,000F9F2C,word,8C239FF8
+patch=1,EE,000F9F30,word,8C239FFC
+patch=1,EE,000F9F34,word,0003280B
+patch=1,EE,000F9F38,word,03E00008
+patch=1,EE,000F9F3C,word,00451023
+patch=1,EE,E0038870,extended,003E6F10
+patch=1,EE,E0020C0F,extended,003E6F12
+patch=1,EE,203E6F08,extended,0C03E7C0
+patch=1,EE,203E6F0C,extended,0220202D
+patch=1,EE,E003B10C,extended,003D7310
+patch=1,EE,E0020C0F,extended,003D7312
+patch=1,EE,203D7308,extended,0C03E7C8
+patch=1,EE,203D730C,extended,24A50002
+patch=1,EE,000F9FF8,word,00000001
+
 [Extra arte slots]
 description=Widescreen only. 4 shortcuts on the right stick instead of L2/R2, and 3 more pages of slots used while holding L2, R2 or both (a direction alone uses its arte). Left/right in the arte menu change the page
 patch=1,EE,000F6000,word,308200FF

@@ -55,6 +55,30 @@ In the HD textures, the default buttons and menu portraits are made narrower to 
 
 In Hidden Fortress and Fire Monument, there is a black rectangle at the top left corner in widescreen because of a bug in PCSX2's hardware renderer. You can mitigate it with Game Properties → Graphics → Hardware Fixes → GPU Target CLUT.
 
+## Abyss PS2
+
+`SLUS-21386_14FE77F7.pnach` (US) / `SLPS-25586_F56A9C03.pnach` (Japan + US battles, see below) includes cheats for:
+
+- 8 more arte slots per character. Press left/right in the arte menu to switch page. In battle, hold the button that stops item use (L1 by default) + the arte button, a direction or the right stick to use them. Tapping it still stops item use.
+- Walk 2-5 times as fast in fields and on the world map, and rotate the world map's camera as fast.
+- Advance dialogue automatically.
+- Remove requirements for several mystic artes.
+- Boss rematches (only works in fields, not on the world map). These are in progress.
+- Miscellaneous cheats.
+
+`patches/SLUS-21386_14FE77F7.pnach` (US) / `patches/SLPS-25586_F56A9C03.pnach` (Japan + US battles) includes:
+
+- A 60 FPS patch for fields, cutscenes, the world map and the start menu. Battles, menus and skits are already 60 FPS. To prevent slowdowns, set the EE cycle rate to 180%.
+- A widescreen patch that doesn't stretch the UI. Put it in `%USERPROFILE%\Documents\PCSX2\patches` (Windows) or `~/.config/PCSX2/patches` (Linux). Set Graphics → FMV Aspect Ratio Override → Standard (4:3) in PCSX2 to not stretch FMVs.
+
+Rename `SLUS-21386_14FE77F7.pnach` to `SLUS-21386_045D77E9.pnach` for the undub version.
+
+`abyss_hybrid.py` makes an ISO of the Japanese version with the battles of the US one, which added mystic artes, with Japanese text and voices. It needs the ISOs of the Japanese version and the US undub, Python and a C compiler:
+
+    ./abyss_hybrid.py JP.iso UNDUB.iso OUT.iso
+
+The undub is needed because it adds 6 battle voice clips and 26 per-enemy voice files from the 3DS version that were not in the Japanese PS2 version.
+
 ## Destiny: Director's Cut
 
 `SLPS-25842_8409FD51.pnach` inclues cheat for:

@@ -1020,8 +1020,7 @@ patch=1,EE,00080F90,word,7BA40030   // lq a0,0x30(sp)
 patch=1,EE,00080F94,word,03E00008   // jr ra
 patch=1,EE,00080F98,word,27BD0040   // addiu sp,sp,0x40
 
-// Re-fight bosses. Each cheat sets the encounter group, the stage, the BGM and
-flags.
+// Boss rematches. Each cheat sets the encounter group, the stage and the BGM.
 [01 Mysterious Youth]
 patch=1,EE,104E3BE4,extended,00000004
 patch=1,EE,204E3BE8,extended,0004015F

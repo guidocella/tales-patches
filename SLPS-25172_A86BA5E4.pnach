@@ -134,103 +134,6 @@ patch=0,EE,20081014,extended,24050004
 patch=0,EE,20081018,extended,00641824
 patch=0,EE,2008101C,extended,080B3D69
 
-// Re-fight bosses. Each cheat sets the encounter group, the stage and the
-// boss's BGM.
-[01 Buel]
-patch=1,EE,0011DBF8,word,24020003
-patch=1,EE,0011DBFC,word,2403002D
-patch=1,EE,001BB20C,short,0000003B
-
-[02 Vassago]
-patch=1,EE,0011DBF8,word,24020006
-patch=1,EE,0011DBFC,word,24030038
-patch=1,EE,001BB20C,short,0000003B
-
-[03 Barbatos 1]
-patch=1,EE,0011DBF8,word,2402000A
-patch=1,EE,0011DBFC,word,24030039
-patch=1,EE,001BB20C,short,00000041
-
-[04 Forneus tails]
-patch=1,EE,0011DBF8,word,24020007
-patch=1,EE,0011DBFC,word,24030013
-patch=1,EE,001BB20C,short,0000003B
-
-[05 Forneus + Forneus tails]
-patch=1,EE,0011DBF8,word,24020007
-patch=1,EE,0011DBFC,word,2403003A
-patch=1,EE,001BB20C,short,0000003B
-
-[06 Sabnock + Ose]
-patch=1,EE,0011DBF8,word,24020005
-patch=1,EE,0011DBFC,word,24030016
-patch=1,EE,001BB20C,short,0000003B
-
-[07 Vepar]
-patch=1,EE,0011DBF8,word,2402000C
-patch=1,EE,0011DBFC,word,2403003C
-patch=1,EE,001BB20C,short,0000003B
-
-[08 Elraine]
-patch=1,EE,0011DBF8,word,2402000B
-patch=1,EE,0011DBFC,word,24030039
-patch=1,EE,001BB20C,short,00000042
-
-[09 Glasya-Labolas]
-patch=1,EE,0011DBF8,word,24020009
-patch=1,EE,0011DBFC,word,2403003E
-patch=1,EE,001BB20C,short,0000003B
-
-[10 Dantalion]
-patch=1,EE,0011DBF8,word,24020010
-patch=1,EE,0011DBFC,word,2403003F
-patch=1,EE,001BB20C,short,0000003B
-
-[11 Halphas]
-patch=1,EE,0011DBF8,word,24020002
-patch=1,EE,0011DBFC,word,2403001E
-patch=1,EE,001BB20C,short,0000003B
-
-[12 Barbatos 2]
-patch=1,EE,0011DBF8,word,2402000E
-patch=1,EE,0011DBFC,word,24030040
-patch=1,EE,001BB20C,short,00000041
-
-[13 Tiamat]
-patch=1,EE,0011DBF8,word,2402001D
-patch=1,EE,0011DBFC,word,24030053
-patch=1,EE,001BB20C,short,0000003B
-
-[14 Barbatos 3]
-patch=1,EE,0011DBF8,word,2402000F
-patch=1,EE,0011DBFC,word,24030043
-patch=1,EE,001BB20C,short,00000041
-
-[15 Gaap]
-patch=1,EE,0011DBF8,word,24020011
-patch=1,EE,0011DBFC,word,24030044
-patch=1,EE,001BB20C,short,0000003B
-
-[16 Elraine 2]
-patch=1,EE,0011DBF8,word,2402000B
-patch=1,EE,0011DBFC,word,24030045
-patch=1,EE,001BB20C,short,00000042
-
-[17 Fortuna]
-patch=1,EE,0011DBF8,word,2402000D
-patch=1,EE,0011DBFC,word,24030046
-patch=1,EE,001BB20C,short,0000007D
-
-[18 Rimul]
-patch=1,EE,0011DBF8,word,24020004
-patch=1,EE,0011DBFC,word,24030028
-patch=1,EE,001BB20C,short,00000044
-
-[19 Magnadeus]
-patch=1,EE,0011DBF8,word,24020012
-patch=1,EE,0011DBFC,word,24030027
-patch=1,EE,001BB20C,short,00000045
-
 [Extra arte slots]
 description=Shortcuts on right stick up/down, per character. 2 more pages of slots used while holding L2 or R2 (or the buttons the shortcuts are bound to), where a direction alone uses its arte. L2 and R2 switch page in the arte menu.
 patch=1,EE,000F0000,word,2C830008
@@ -915,3 +818,99 @@ patch=1,EE,202D0470,extended,0C03C0E5
 patch=1,EE,202D0474,extended,34130800
 patch=1,EE,202D0478,extended,10000003
 patch=1,EE,202D047C,extended,00000000
+
+// Boss rematches. Each cheat sets the encounter group, the stage and the BGM.
+[01 Buel]
+patch=1,EE,0011DBF8,word,24020003
+patch=1,EE,0011DBFC,word,2403002D
+patch=1,EE,001BB20C,short,0000003B
+
+[02 Vassago]
+patch=1,EE,0011DBF8,word,24020006
+patch=1,EE,0011DBFC,word,24030038
+patch=1,EE,001BB20C,short,0000003B
+
+[03 Barbatos 1]
+patch=1,EE,0011DBF8,word,2402000A
+patch=1,EE,0011DBFC,word,24030039
+patch=1,EE,001BB20C,short,00000041
+
+[04 Forneus tails]
+patch=1,EE,0011DBF8,word,24020007
+patch=1,EE,0011DBFC,word,24030013
+patch=1,EE,001BB20C,short,0000003B
+
+[05 Forneus + Forneus tails]
+patch=1,EE,0011DBF8,word,24020007
+patch=1,EE,0011DBFC,word,2403003A
+patch=1,EE,001BB20C,short,0000003B
+
+[06 Sabnock + Ose]
+patch=1,EE,0011DBF8,word,24020005
+patch=1,EE,0011DBFC,word,24030016
+patch=1,EE,001BB20C,short,0000003B
+
+[07 Vepar]
+patch=1,EE,0011DBF8,word,2402000C
+patch=1,EE,0011DBFC,word,2403003C
+patch=1,EE,001BB20C,short,0000003B
+
+[08 Elraine]
+patch=1,EE,0011DBF8,word,2402000B
+patch=1,EE,0011DBFC,word,24030039
+patch=1,EE,001BB20C,short,00000042
+
+[09 Glasya-Labolas]
+patch=1,EE,0011DBF8,word,24020009
+patch=1,EE,0011DBFC,word,2403003E
+patch=1,EE,001BB20C,short,0000003B
+
+[10 Dantalion]
+patch=1,EE,0011DBF8,word,24020010
+patch=1,EE,0011DBFC,word,2403003F
+patch=1,EE,001BB20C,short,0000003B
+
+[11 Halphas]
+patch=1,EE,0011DBF8,word,24020002
+patch=1,EE,0011DBFC,word,2403001E
+patch=1,EE,001BB20C,short,0000003B
+
+[12 Barbatos 2]
+patch=1,EE,0011DBF8,word,2402000E
+patch=1,EE,0011DBFC,word,24030040
+patch=1,EE,001BB20C,short,00000041
+
+[13 Tiamat]
+patch=1,EE,0011DBF8,word,2402001D
+patch=1,EE,0011DBFC,word,24030053
+patch=1,EE,001BB20C,short,0000003B
+
+[14 Barbatos 3]
+patch=1,EE,0011DBF8,word,2402000F
+patch=1,EE,0011DBFC,word,24030043
+patch=1,EE,001BB20C,short,00000041
+
+[15 Gaap]
+patch=1,EE,0011DBF8,word,24020011
+patch=1,EE,0011DBFC,word,24030044
+patch=1,EE,001BB20C,short,0000003B
+
+[16 Elraine 2]
+patch=1,EE,0011DBF8,word,2402000B
+patch=1,EE,0011DBFC,word,24030045
+patch=1,EE,001BB20C,short,00000042
+
+[17 Fortuna]
+patch=1,EE,0011DBF8,word,2402000D
+patch=1,EE,0011DBFC,word,24030046
+patch=1,EE,001BB20C,short,0000007D
+
+[18 Rimul]
+patch=1,EE,0011DBF8,word,24020004
+patch=1,EE,0011DBFC,word,24030028
+patch=1,EE,001BB20C,short,00000044
+
+[19 Magnadeus]
+patch=1,EE,0011DBF8,word,24020012
+patch=1,EE,0011DBFC,word,24030027
+patch=1,EE,001BB20C,short,00000045

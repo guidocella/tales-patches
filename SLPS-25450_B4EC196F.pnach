@@ -718,8 +718,7 @@ patch=1,EE,2023611C,extended,FFFFFFFF
 patch=1,EE,20236120,extended,FFFFFFFF
 patch=1,EE,20236124,extended,7FFFFFFF
 
-// Re-fight bosses and unique encounters.
-
+// Boss rematches. Each cheat sets the encounter group, the stage and the BGM.
 [01 Mao]
 patch=1,EE,00236FE0,short,00000002
 patch=1,EE,00236FE2,short,0000000D

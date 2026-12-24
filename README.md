@@ -18,7 +18,7 @@ Lists the numbers of the encounter groups and stages of every boss fight in the 
 
 - 18 arte slots. The L2/R2 shortcuts move to right stick up/down and are kept per character instead of per controlled position. 2 more pages of slots are used while holding L2 or R2. L2/R2 + direction doesn't require pressing ×. Press L2 or R2 in the arte menu to switch page. If you rebind the shortcuts in the battle settings, those buttons activate the new pages instead.
 - Disable the spell queue.
-- Cheats to re-fight every boss.
+- Boss rematches.
 - Miscellaneous cheats.
 
 `patches/SLPS-25172_A86BA5E4.pnach` is a widescreen patch that doesn't stretch 2D fields or the UI. Put it in `%USERPROFILE%\Documents\PCSX2\patches` (Windows) or `~/.config/PCSX2/patches` (Linux). Set Graphics → FMV Aspect Ratio Override → Standard (4:3) in PCSX2 to not stretch FMVs.
@@ -28,7 +28,7 @@ Lists the numbers of the encounter groups and stages of every boss fight in the 
 `SLPS-25450_B4EC196F.pnach` includes cheats for:
 
 - 8 arte slots. L3 in the arte menu swaps to a second page of arte slots. Hold the button left unbound in the battle key settings (L2 by default) in battle to use it: that button + direction uses that arte, + × a random one.
-- Cheats to re-fight every boss and unique encounter.
+- Boss rematches.
 - Miscellaneous cheats.
 
 `patches/SLPS-25450_B4EC196F.pnach` is a widescreen patch that doesn't stretch 2D fields or the UI. Put it in `%USERPROFILE%\Documents\PCSX2\patches` (Windows) or `~/.config/PCSX2/patches` (Linux). Set Graphics → FMV Aspect Ratio Override → Standard (4:3) in PCSX2 to not stretch FMVs.
@@ -38,7 +38,7 @@ Lists the numbers of the encounter groups and stages of every boss fight in the 
 `SLUS-21201_43AB7214.pnach` (US) / `SLPS-25533_1F8640E0.pnach` (Japan) includes cheats for:
 
 - 24 arte slots. Press left/right in the menu to access the new pages which are activated with L2, R2, and L2+R2. Shortcuts are moved to right stick up/down. A direction alone, e.g. L2 + Up, uses its arte.
-- Cheats to re-fight every boss.
+- Boss rematches.
 - Miscellaneous cheats.
 
 `patches/SLUS-21201_43AB7214.pnach` (US) / `patches/SLPS-25533_1F8640E0.pnach` (Japan) includes:

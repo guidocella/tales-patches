@@ -119,7 +119,6 @@ patch=1,EE,203E02E4,extended,A60001C0
 // Original cheats
 
 [No damage to the party]
-description=Party members take no damage in battle, also from poison
 patch=1,EE,000F9FFC,word,00000001
 // Shared by "No damage to the party" and "No damage to enemies"
 patch=1,EE,000F9F00,word,8E230068
@@ -148,7 +147,6 @@ patch=1,EE,203E6F08,extended,0C03E7C0
 patch=1,EE,203E6F0C,extended,02202025
 
 [No damage to enemies]
-description=Enemies take no damage in battle, also from poison
 patch=1,EE,000F9FF8,word,00000001
 // Shared by "No damage to the party" and "No damage to enemies"
 patch=1,EE,000F9F00,word,8E230068

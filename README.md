@@ -28,6 +28,7 @@ Lists the numbers of the encounter groups and stages of every boss fight in the 
 `SLPS-25450_B4EC196F.pnach` includes cheats for:
 
 - 8 arte slots. L3 in the arte menu swaps to a second page of arte slots. Hold the button left unbound in the battle key settings (L2 by default) in battle to use it: that button + direction uses that arte, + × a random one.
+- Walk faster in fields.
 - Boss rematches.
 - Miscellaneous cheats.
 
@@ -38,6 +39,7 @@ Lists the numbers of the encounter groups and stages of every boss fight in the 
 `SLUS-21201_43AB7214.pnach` (US) / `SLPS-25533_1F8640E0.pnach` (Japan) includes cheats for:
 
 - 24 arte slots. Press left/right in the menu to access the new pages which are activated with L2, R2, and L2+R2. Shortcuts are moved to right stick up/down. A direction alone, e.g. L2 + Up, uses its arte.
+- Walk 2-5 times as fast in fields and on the world map.
 - Boss rematches.
 - Miscellaneous cheats.
 

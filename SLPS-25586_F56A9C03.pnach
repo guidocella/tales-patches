@@ -50,6 +50,25 @@ patch=1,EE,2066020C,extended,0046082A
 patch=1,EE,20660210,extended,00C1100B
 patch=1,EE,20660214,extended,AC620004
 
+// Attack held extends Radiant Howl (function 0x6a1f50), Anise's 殺劇舞荒拳 (0x6b8e40) and Fortune's Arc (0x6bb010) only if the battler's control
+// mode (+0x249 & 7) is 0 or 1 (manual, semi-auto), and it is read from the battler's controller (+0x249 >> 6). Accept mode 2 (auto) too, but
+// not 3 (enemies), and read controller 1 for it, because each party member has a different port.
+[Extend mystic artes of AI characters]
+description=Holding Attack extends the mystic artes of Luke, Tear and Anise even when they are controlled by the AI
+patch=1,EE,E00C7462,extended,0064E028
+patch=1,EE,206A2010,extended,2C610003
+patch=1,EE,206A2018,extended,2C630002
+patch=1,EE,206A201C,extended,00043182
+patch=1,EE,206A2020,extended,0003300A
+patch=1,EE,206B8EAC,extended,2C610003
+patch=1,EE,206B8EB4,extended,2C630002
+patch=1,EE,206B8EB8,extended,00043182
+patch=1,EE,206B8EBC,extended,0003300A
+patch=1,EE,206BB0A0,extended,2C610003
+patch=1,EE,206BB0A8,extended,2C630002
+patch=1,EE,206BB0AC,extended,00043182
+patch=1,EE,206BB0B0,extended,0003300A
+
 [Second playthrough]
 description=Set the playthrough counter to 1, which lets you use tier 2 mystic artes
 patch=1,EE,2064C540,extended,00000001

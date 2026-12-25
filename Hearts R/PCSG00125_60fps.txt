@@ -190,6 +190,27 @@
 0:0x14994 80B56EF1 DBF9B4EE 400A9FED 051AF1EE 10FA78BF B0EE401A B0EE410A 80BD00BF
 0:0x149B4 00000000
 0:0x1217EC F3F6D2F8
+# Thrown weapons (update FUN_811220ac) added their whole velocity to their position
+# every update, so axes flew twice as far: weapon_move scales it by the time
+# scale. The velocity of their return (FUN_811228a4) isn't scaled anymore then,
+# and it turns (return_turn) and accelerates (return_step) half as much per update
+0:0x4E3A0 B0B50546 0E480C46 006885F0 6AFF94ED 001A95ED 004A94ED 012A95ED 015A94ED
+0:0x4E3C0 023A95ED 026A00EE 014A00EE 025A00EE 036A85ED 004A85ED 015A85ED 026AB0BD
+0:0x4E3E0 F0142981 04490968 D1F8E815 C90708BF D4F0F1B9 704700BF F8562881 08B541F2
+0:0x4E400 F040C8F2 29100068 85F03BFF 94ED098A 28EE008A 08BD
+0:0x12217E 2CF70FF9
+0:0x122A32 B7EE000A
+0:0x122976 2BF741FD
+0:0x122ABE 2BF791FC
+# Their model (FUN_81121e4e) tilts by 0.1 and spins by 1.337 radians per update:
+# half of that
+0:0x121EC2 C3F64C50
+0:0x121EDC C3F64C50
+0:0x121EF8 C3F64C50
+0:0x121F30 C3F64C50
+0:0x121F4A C3F64C50
+0:0x121F66 C3F64C50
+0:0x121F76 C3F62B70
 
 ## 2D layouts
 # The shared 2D layout animation player (FUN_81039e3c) steps by a fixed speed
@@ -204,6 +225,27 @@
 # an item is used (FUN_8117fa88) by pi/5 then pi/20 per frame: halve both
 0:0x17FABE C3F6A065
 0:0x17FAD6 C3F6A055
+# The camp menu runs at the field's fps, 30 in the original game, and steps by
+# fixed amounts per update. The pulse of the NEW labels, by 0.2 radians (abilities,
+# equipment, items, library, shops), and of the highlight when changing the
+# party's order: 0.1
+0:0x1303DC C3F6CC51
+0:0x143BA6 C3F6CC51
+0:0x14B768 C3F6CC51
+0:0x14CC04 C3F6CC51
+0:0x1672DE C3F6CC51
+0:0x1784FC C3F6CC52
+# Triangle and the d-pad turn the models of the monster book (FUN_81150ef2) and the
+# status screen (FUN_8117360e) by 0.2 radians and zoom by 0.5: halve both
+0:0x150F96 C3F6CC51
+0:0x150FB8 C3F6CC51
+0:0x150FD4 B5EE002A
+0:0x150FE4 B5EE002A
+0:0x4E418 F6EE001A 41EE610A 7047F6EE 001A41EE 210A7047
+0:0x1736A0 DAF6BAFE
+0:0x1736D4 DAF6A5FE
+0:0x17365C F5EE000A
+0:0x173678 F5EE000A
 # Layout sprites (FUN_81038f40) are placed at whole pixels, so menu animations
 # that move by about a pixel per update, like the arte menu's cursor
 # (FUN_81039226) and arrows (FUN_8103914a), moved every other frame. Their calls

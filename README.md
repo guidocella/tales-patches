@@ -179,7 +179,7 @@ In `Innocence R/`:
 
 `PCSG00009_60fps.txt` is a 60 FPS patch.
 
-`PCSG00009_120fps.txt` is a 120 FPS. In Vita3K, set Settings → Advanced → VBlank Frequency to 120 Hz.
+`PCSG00009_120fps.txt` is a 120 FPS patch. In Vita3K, set Settings → Advanced → VBlank Frequency to 120 Hz.
 
 `PCSG00009_artes.txt` implements 32 arte slots on L2, R2 and L2+R2. Slots on L2/R2/L2+R2 + direction don't require pressing ⨯. Navigate the arte menu with left and right to access the new pages.
 

@@ -69,9 +69,13 @@ patch=1,EE,206BB0A8,extended,2C630002
 patch=1,EE,206BB0AC,extended,00043182
 patch=1,EE,206BB0B0,extended,0003300A
 
+// A new game started from clear data has the playthrough counter and story flag 0x7dd, which the scripts of the maps check (bit array at +0x58 of
+// the save data, whose pointer is at 0x5d99d0).
 [Second playthrough]
-description=Set the playthrough counter to 1, which lets you use tier 2 mystic artes
+description=Enable what needs a cleared game: tier 2 mystic artes and quests like Abyss Man.
 patch=1,EE,2064C540,extended,00000001
+patch=1,EE,E0014FE0,extended,005D99D0
+patch=1,EE,706D5133,extended,00000020
 
 // Radiant Howl (FUN_006a1f10) turns into Ion's summon (arte 247) at frame 0x12e if the playthrough counter isn't 0, flag 0x7f0 of the story
 // is set (Ion is with the party), Attack is held, and there is enough TP. Skip the test of the flag.

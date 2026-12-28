@@ -149,6 +149,9 @@
 # per update, but ends on a scaled timer: halve both steps
 0:0xDC67A 0E50
 0:0xDC68A 0E70
+# Battles with a mission start with another camera (CBattleStateMissionStart
+# update, FUN_810db3ac), which turns by 1.125 degrees per update: halve it
+0:0xDC0B6 C3F62040
 # Fades step once per update: their setup (FUN_8103c05c) branches to
 # fade_frames, which doubles the frame count unless fps is exactly 30. The
 # victory screen's white fade

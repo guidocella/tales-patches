@@ -51,6 +51,11 @@
 # per update, but ends on a scaled timer: halve both steps
 # Replaced below: 0:0x70D48 0E50
 # Replaced below: 0:0x70D58 0E70
+# Battles with a mission start with another camera (CBattleStateMission update,
+# FUN_810709de): it turns by 1.125 degrees per update, and the mission's window
+# fades in by 0.1: halve both
+# Replaced below: 0:0x709F0 C3F62040
+# Replaced below: 0:0x70AD4 C3F64C50
 # The glow at the stage edge (the battle's model at +0x7b4) steps by its speed /
 # fps, and its speed is 1: edge_glow_step sets the speed to the battle time
 # scale first
@@ -474,6 +479,9 @@
 # Battle intro camera: a quarter of the steps
 0:0x70D48 8E40
 0:0x70D58 8E60
+# Mission intro: a quarter of the camera's turn and of the window's fade in
+0:0x709F0 C3F6A030
+0:0x70AD4 C3F6CC40
 # Rave gauge: at most 1 per update, ease 0.025, waits of 40 updates and a bonus
 # of 720
 0:0x3C22A F7EE001A

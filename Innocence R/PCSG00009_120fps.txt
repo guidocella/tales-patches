@@ -151,6 +151,11 @@
 0:0x79EB6 61F04BF8
 0:0x34C8E A6F087F9
 0:0x1669CC 79AF0D81
+# The titles of the results' pages slide by 8.67 pixels and fade in over 3 updates
+# (FUN_81071364, drawn by FUN_810713a6): 4.33 pixels, 6 updates
+# Replaced below: 0:0x71366 0629
+# Replaced below: 0:0x71372 CCF28A02
+# Replaced below: 0:0x713BC F1EE080A
 # The game over screen can be skipped after 15 updates: 30
 # Replaced below: 0:0x72D6A 1E21
 
@@ -482,6 +487,10 @@
 # Mission intro: a quarter of the camera's turn and of the window's fade in
 0:0x709F0 C3F6A030
 0:0x70AD4 C3F6CC40
+# Titles of the results' pages: 2.17 pixels per update, 12 updates
+0:0x71366 0C29
+0:0x71372 CCF20A02
+0:0x713BC F2EE080A
 # Rave gauge: at most 1 per update, ease 0.025, waits of 40 updates and a bonus
 # of 720
 0:0x3C22A F7EE001A

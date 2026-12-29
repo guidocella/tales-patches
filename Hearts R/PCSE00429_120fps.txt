@@ -177,6 +177,19 @@
 0:0xD58E4 2BF78CF9
 0:0xD12AA 2FF7A9FC
 0:0xD5A4C 2BF7D8F8
+# The results' experience count (CBattleResultPageExp's update, FUN_810dfe9c)
+# waits 10 updates and counts in 15 steps: exp_step runs it every other frame
+0:0x464 B0B50C4B 03250A49 1B6801F5 0002D3F8 E845D3F8 F0359342 08BF0125 591A18BF
+0:0x484 29462142 18BFB0BD BDE8B040 E0F002BC 0000F041 F8662881
+0:0x1C4A24 65040081
+# In the results, the names of the reserve characters that leveled up
+# (FUN_810e1a7c) slide by 30 pixels and fade in by 51 per update, starting one
+# update after another: 15, 25.5 and 2
+# Replaced below: 0:0xE1AA4 F2EE0E1A
+# Replaced below: 0:0xE1A9A C4F2CC12
+# Replaced below: 0:0xE18A8 0220
+# The effects on who leveled up (FUN_810e1304) start 4 updates apart: 8
+# Replaced below: 0:0xE13F6 0720
 # A fade of the stage of one battle type (+0x774 of CProcBattle, FUN_810d4c80)
 # drops by 0.15 per update: 0.075
 # Replaced below: 0:0xD4CEC C3F69950
@@ -474,6 +487,12 @@
 0:0xDC692 8E60
 # Mission intro camera: a quarter of the step
 0:0xDC0BE C3F6A030
+# Results: the names slide by 7.5 pixels and fade in by 12.75 per update, 4
+# updates after one another, and the level up effects start 16 apart
+0:0xE28E4 F1EE0E1A
+0:0xE28DA C4F24C12
+0:0xE26E8 0420
+0:0xE2236 0F20
 # Stage fade: 0.0375 per update
 0:0xD5946 C3F61950
 # Chase link: 0.25/fps
